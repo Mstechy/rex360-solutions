@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef, useCallback } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { ArrowRight, Loader } from 'lucide-react';
@@ -9,19 +9,8 @@ const HeroSlider = () => {
   
   const [current, setCurrent] = useState(0);
   const [loading, setLoading] = useState(true);
-  const [loadedImages, setLoadedImages] = useState({});
-  const [imageErrors, setImageErrors] = useState({});
   const [error, setError] = useState(null);
   const timerRef = useRef(null);
-  const observerRef = useRef(null);
-
-  // Optimized image loading with WebP support and lazy loading
-  const getOptimizedImageUrl = useCallback((url, width = 1920, height = 1080) => {
-    if (!url) return url;
-    // Convert to WebP if supported, with responsive sizes
-    const webpUrl = url.replace(/\.(jpg|jpeg|png)$/i, '.webp');
-    return `${webpUrl}?w=${width}&h=${height}&fit=crop&auto=format`;
-  }, []);
 
   useEffect(() => {
     const fetchSlides = async () => {
@@ -45,20 +34,6 @@ const HeroSlider = () => {
           setError(null);
         }
 
-        // Preload images for all slides with optimization
-        const slidesToUse = data && data.length > 0 ? data : [];
-        slidesToUse.forEach(slide => {
-          const img = new Image();
-          img.onload = () => {
-            setLoadedImages(prev => ({ ...prev, [slide.id]: true }));
-          };
-          img.onerror = () => {
-            setImageErrors(prev => ({ ...prev, [slide.id]: true }));
-            // Fallback to optimized placeholder
-            setLoadedImages(prev => ({ ...prev, [slide.id]: 'https://via.placeholder.com/1920x1080?text=REX360+SOLUTIONS' }));
-          };
-          img.src = getOptimizedImageUrl(slide.image_url);
-        });
       } catch (err) {
         console.error('❌ Error connecting to Admin Dashboard:', err);
         setSlides([]);
@@ -67,7 +42,7 @@ const HeroSlider = () => {
       }
     };
     fetchSlides();
-  }, [getOptimizedImageUrl]);
+  }, []);
 
   useEffect(() => {
     if (slides.length <= 1) return;
@@ -90,10 +65,14 @@ const HeroSlider = () => {
         {slides.length === 0 && (
           <div className="absolute inset-0">
             <img
-              src="https://images.unsplash.com/photo-1451187580459-43490279c0fa?w=1920&h=1080&fit=crop"
+              src="/newsimage.png.jpg"
               alt="REX360 Solutions Background"
               className="w-full h-full object-cover scale-105"
               loading="eager"
+              fetchPriority="high"
+              width="1600"
+              height="900"
+              decoding="async"
               crossOrigin="anonymous"
             />
             <div className="absolute inset-0 bg-gradient-to-b from-black/50 via-black/20 to-black/60 flex flex-col items-center justify-center text-center p-4 sm:p-6 z-20">
@@ -144,8 +123,15 @@ const HeroSlider = () => {
                 src={slide.image_url}
                 alt={slide.title || `Slide ${index + 1}: ${slide.subtitle || 'REX360 Solutions service'}`}
                 className="w-full h-full object-cover scale-105"
-                loading={index === current ? "eager" : "lazy"}
-                crossOrigin="anonymous"
+                loading={index === 0 ? "eager" : "lazy"}
+                fetchPriority={index === 0 ? "high" : "auto"}
+                width="1600"
+                height="900"
+                decoding="async"
+                onError={(event) => {
+                  event.currentTarget.onerror = null;
+                  event.currentTarget.src = '/newsimage.png.jpg';
+                }}
               />
 
             <div className="absolute inset-0 bg-gradient-to-b from-black/50 via-black/20 to-black/60 flex flex-col items-center justify-center text-center p-4 sm:p-6 z-20">

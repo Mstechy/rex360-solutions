@@ -357,7 +357,10 @@ const RegistrationWizard = ({ preSelectedService = null }) => {
               business_nature: nature,
               status: 'approved',
               payment_reference: paystackRef,
-              documents: documentUrls
+              // Keep both keys temporarily so records created during the
+              // transition remain readable in every admin export.
+              documents: documentUrls,
+              uploaded_docs: documentUrls
             }
           };
 
@@ -407,6 +410,7 @@ const RegistrationWizard = ({ preSelectedService = null }) => {
 
           // Update registration data with document URLs
           registrationData.full_details.documents = documentUrls;
+          registrationData.full_details.uploaded_docs = documentUrls;
 
           // Add service-specific fields
           if (serviceType === 'NGO Registration') {

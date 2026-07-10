@@ -8,9 +8,10 @@ import { supabase } from '../SupabaseClient';
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, BarChart, Bar } from 'recharts';
 
 // — HELPER: FAST IMAGE COMPRESSOR —
-const compressImage = (file, maxWidth = 1600) => {
-  return new Promise((resolve) => {
+const compressImage = (file, maxWidth = 1600, maxHeight = 900) => {
+  return new Promise((resolve, reject) => {
     const reader = new FileReader();
+    reader.onerror = () => reject(new Error('The selected image could not be read.'));
     reader.readAsDataURL(file);
     reader.onload = (event) => {
       const img = new window.Image();
@@ -20,9 +21,10 @@ const compressImage = (file, maxWidth = 1600) => {
         const canvas = document.createElement('canvas');
         let width = img.width;
         let height = img.height;
-        if (width > maxWidth) {
-          height = (maxWidth / width) * height;
-          width = maxWidth;
+        const scale = Math.min(1, maxWidth / width, maxHeight / height);
+        if (scale < 1) {
+          width = Math.round(width * scale);
+          height = Math.round(height * scale);
         }
         canvas.width = width;
         canvas.height = height;
@@ -31,9 +33,11 @@ const compressImage = (file, maxWidth = 1600) => {
         ctx.imageSmoothingQuality = 'medium';
         ctx.drawImage(img, 0, 0, width, height);
         canvas.toBlob((blob) => {
-          resolve(new File([blob], file.name.replace(/\.[^/.]+$/, "") + ".jpg", { type: 'image/jpeg' }));
-        }, 'image/jpeg', 0.75); 
+          if (!blob) return reject(new Error('The image could not be optimized.'));
+          resolve(new File([blob], `${file.name.replace(/\.[^/.]+$/, '')}.webp`, { type: 'image/webp' }));
+        }, 'image/webp', 0.78);
       };
+      img.onerror = () => reject(new Error('The selected file is not a valid image.'));
     };
   });
 };
@@ -45,9 +49,14 @@ const OrdersManager = ({ registrations, fetchData }) => {
   const [filterStatus, setFilterStatus] = useState('all'); // all, verified, pending, paid, unpaid
   const [paymentFilter, setPaymentFilter] = useState('all'); // all, paid, pending
 
+  // Registrations created by older and newer checkout flows use different
+  // keys. Supporting both prevents valid uploaded files from appearing empty.
+  const getDocuments = (order) =>
+    order.full_details?.uploaded_docs || order.full_details?.documents || {};
+
   // Check document completeness
   const getDocumentStatus = (order) => {
-    const docs = order.full_details?.uploaded_docs || {};
+    const docs = getDocuments(order);
     const required = ['ID Card', 'Signature', 'Passport'];
     const uploaded = Object.keys(docs);
     const complete = required.every(doc => uploaded.includes(doc));
@@ -121,12 +130,35 @@ const OrdersManager = ({ registrations, fetchData }) => {
     link.click();
   };
 
+  // A spreadsheet is reliable for a full client list and does not hide records
+  // inside a ZIP archive. Each row contains payment and submitted form data.
+  const downloadAllRecordsAsCsv = () => {
+    const value = (input) => {
+      if (input === null || input === undefined || input === '') return 'N/A';
+      return typeof input === 'object' ? JSON.stringify(input) : String(input);
+    };
+    const quote = (input) => `"${value(input).replaceAll('"', '""')}"`;
+    const header = ['Registration ID', 'Date', 'Service', 'Surname', 'First name', 'Email', 'Phone', 'Amount (NGN)', 'Payment status', 'Payment reference', 'Submitted form details', 'Uploaded document links'];
+    const rows = filteredRegistrations.map((reg) => [
+      reg.id, reg.created_at, reg.service_type, reg.surname, reg.firstname,
+      reg.email, reg.phone, reg.amount, reg.payment_status, reg.paystack_ref,
+      Object.fromEntries(Object.entries(reg.full_details || {}).filter(([key]) => key !== 'uploaded_docs' && key !== 'documents')),
+      getDocuments(reg)
+    ].map(quote).join(','));
+    const blob = new Blob([[header.map(quote).join(','), ...rows].join('\n')], { type: 'text/csv;charset=utf-8' });
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(blob);
+    link.download = `REX360_Client_Records_${new Date().toISOString().slice(0, 10)}.csv`;
+    link.click();
+    URL.revokeObjectURL(link.href);
+  };
+
   const downloadAllAsZip = async (order) => {
     setZipping(true);
     const zip = new JSZip();
     const folder = zip.folder(`${order.surname}_${order.firstname}_Verification`);
 
-    const docs = order.full_details?.uploaded_docs || {};
+    const docs = getDocuments(order);
     const downloadPromises = [];
 
     Object.entries(docs).forEach(([docType, urls]) => {
@@ -197,7 +229,7 @@ const OrdersManager = ({ registrations, fetchData }) => {
         clientFolder.file(`Registration_Form.txt`, content);
 
         // Add uploaded documents
-        const docs = formData.uploaded_docs || {};
+        const docs = getDocuments(reg);
         const downloadPromises = [];
 
         Object.entries(docs).forEach(([docType, urls]) => {
@@ -288,7 +320,7 @@ const OrdersManager = ({ registrations, fetchData }) => {
       {/* Download All Forms Button */}
       <div className="bg-white p-4 rounded-xl border shadow-sm mb-4">
         <button
-          onClick={downloadAllFormsAsZip}
+          onClick={downloadAllRecordsAsCsv}
           disabled={zipping || filteredRegistrations.length === 0}
           className={`w-full px-6 py-3 rounded-lg font-black text-sm uppercase transition-all flex items-center justify-center gap-2 ${
             zipping || filteredRegistrations.length === 0
@@ -303,12 +335,12 @@ const OrdersManager = ({ registrations, fetchData }) => {
             </>
           ) : (
             <>
-              📁 Download All Forms as ZIP ({filteredRegistrations.length} forms)
+              Download client records (CSV) ({filteredRegistrations.length} clients)
             </>
           )}
         </button>
         <p className="text-[9px] text-slate-400 text-center mt-2">
-          Downloads all registration forms with business category and nature details
+          Includes submitted form fields, payment references/status, and document links. Opens in Excel or Google Sheets.
         </p>
       </div>
 
@@ -455,7 +487,7 @@ const OrdersManager = ({ registrations, fetchData }) => {
                 <h4 className="text-[10px] font-black text-slate-400 uppercase tracking-widest border-b pb-2">Registration Information</h4>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                   {Object.entries(selectedClient.full_details || {}).map(([key, value]) => {
-                    if (key === 'uploaded_docs') return null;
+                    if (key === 'uploaded_docs' || key === 'documents') return null;
                     return (
                       <div key={key} className="p-3 border rounded-lg bg-slate-50 shadow-sm">
                         <p className="text-[9px] font-black text-slate-400 uppercase mb-1">{key.replace(/[-_]/g, ' ')}</p>
@@ -475,9 +507,9 @@ const OrdersManager = ({ registrations, fetchData }) => {
                   </span>
                 </div>
                 
-                {selectedClient.full_details?.uploaded_docs && Object.keys(selectedClient.full_details.uploaded_docs).length > 0 ? (
+                {Object.keys(getDocuments(selectedClient)).length > 0 ? (
                   <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3">
-                    {Object.entries(selectedClient.full_details.uploaded_docs).map(([docType, urls]) => {
+                    {Object.entries(getDocuments(selectedClient)).map(([docType, urls]) => {
                       // Filter out empty arrays and null values
                       const validUrls = Array.isArray(urls) ? urls.filter(url => url && typeof url === 'string') : [];
                       
@@ -566,26 +598,46 @@ const ServicesManager = ({ services, fetchData }) => {
 
 //  3. NEWS MANAGER
 const NewsManager = ({ news, fetchData }) => {
+  const [editingId, setEditingId] = useState(null);
   const [title, setTitle] = useState('');
   const [content, setContent] = useState('');
   const handleSubmit = async (e) => {
     e.preventDefault();
-    await supabase.from('news').insert([{title, content, date: new Date().toISOString().split('T')[0]}]);
-    setTitle(''); setContent(''); fetchData(); alert("News Posted!");
+    if (!title.trim() || !content.trim()) return;
+    const values = { title: title.trim(), content: content.trim() };
+    const result = editingId
+      ? await supabase.from('news').update(values).eq('id', editingId)
+      : await supabase.from('news').insert([{ ...values, date: new Date().toISOString().split('T')[0] }]);
+    if (result.error) return alert(`Unable to save this update: ${result.error.message}`);
+    setEditingId(null); setTitle(''); setContent(''); fetchData();
+    alert(editingId ? 'Update saved!' : 'Update published!');
   };
+  const startEditing = (post) => { setEditingId(post.id); setTitle(post.title || ''); setContent(post.content || ''); };
+  const cancelEditing = () => { setEditingId(null); setTitle(''); setContent(''); };
   return (
     <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 md:gap-8">
       <div className="bg-white p-4 md:p-6 rounded-xl border shadow-sm h-fit">
-        <h3 className="font-bold text-xs md:text-sm uppercase mb-3 md:mb-4 text-slate-400">Post Update</h3>
-        <input value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Headline" className="w-full border p-2 md:p-3 mb-3 md:mb-4 text-sm md:text-base rounded font-bold" required/>
-        <textarea value={content} onChange={(e) => setContent(e.target.value)} placeholder="Details..." className="w-full border p-2 md:p-3 mb-3 md:mb-4 text-sm md:text-base rounded h-24 md:h-32" required/>
-        <button onClick={handleSubmit} className="w-full bg-blue-600 text-white py-2.5 md:py-3 rounded text-sm md:text-base font-bold hover:bg-green-600 transition-all">PUBLISH NOW</button>
+        <h3 className="font-bold text-xs md:text-sm uppercase mb-2 text-slate-400">{editingId ? 'Edit published update' : 'Post website update'}</h3>
+        <p className="text-xs text-slate-500 mb-4">Use a clear headline and explain what changed, who it affects, and the next action.</p>
+        <form onSubmit={handleSubmit}>
+          <label htmlFor="news-title" className="block text-xs font-bold text-slate-600 mb-1">Headline</label>
+          <input id="news-title" value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Example: CAC business-name registration update" maxLength="120" className="w-full border p-2 md:p-3 mb-3 text-sm md:text-base rounded font-bold" required/>
+          <label htmlFor="news-content" className="block text-xs font-bold text-slate-600 mb-1">Update details</label>
+          <textarea id="news-content" value={content} onChange={(e) => setContent(e.target.value)} placeholder="State the update, any requirements or dates, and how customers should proceed." className="w-full border p-2 md:p-3 mb-3 md:mb-4 text-sm md:text-base rounded h-32" required/>
+          <div className="flex gap-3">
+            <button type="submit" className="flex-1 bg-blue-600 text-white py-2.5 md:py-3 rounded text-sm md:text-base font-bold hover:bg-green-600 transition-all">{editingId ? 'SAVE CHANGES' : 'PUBLISH NOW'}</button>
+            {editingId && <button type="button" onClick={cancelEditing} className="px-4 border border-slate-300 rounded text-sm font-bold text-slate-600 hover:bg-slate-50">CANCEL</button>}
+          </div>
+        </form>
       </div>
       <div className="space-y-3 md:space-y-4">
         {news.map(p=>(
           <div key={p.id} className="bg-white p-4 md:p-5 rounded-xl border shadow-sm flex justify-between group hover:border-blue-600">
             <div><span className="text-[9px] md:text-[10px] font-black text-green-600">{p.date}</span><h4 className="font-bold text-sm md:text-base text-slate-800">{p.title}</h4></div>
-            <button onClick={async()=>{if(window.confirm("Delete?")){await supabase.from('news').delete().eq('id', p.id); fetchData();}}} className="text-red-300 hover:text-red-600 p-1.5 md:p-2"><Trash2 size={16} /></button>
+            <div className="flex items-center">
+              <button onClick={() => startEditing(p)} aria-label={`Edit ${p.title}`} className="text-blue-400 hover:text-blue-600 p-1.5 md:p-2"><Edit3 size={16} /></button>
+              <button onClick={async()=>{if(window.confirm("Delete this update?")){const { error } = await supabase.from('news').delete().eq('id', p.id); if(error) alert(`Unable to delete: ${error.message}`); else fetchData();}}} aria-label={`Delete ${p.title}`} className="text-red-300 hover:text-red-600 p-1.5 md:p-2"><Trash2 size={16} /></button>
+            </div>
           </div>
         ))}
       </div>
@@ -1011,18 +1063,27 @@ const AdminDashboard = () => {
 
   const handleUpload = async (file, contextId) => {
     if (!file) return null;
+    if (!file.type.startsWith('image/')) {
+      alert('Please select an image file.');
+      return null;
+    }
+    if (file.size > 25 * 1024 * 1024) {
+      alert('Please select an image smaller than 25 MB.');
+      return null;
+    }
     setUploadingId(contextId);
     try {
-      const optimizedFile = await compressImage(file, contextId === 'slide-upload' ? 1600 : 800);
-      const fileName = `${Date.now()}_${contextId}.jpg`;
+      const isHeroSlide = contextId === 'slide-upload';
+      const optimizedFile = await compressImage(file, isHeroSlide ? 1600 : 800, isHeroSlide ? 900 : 800);
+      const fileName = `${Date.now()}_${contextId}.webp`;
       
       // Upload with public read access
       const { data, error } = await supabase.storage
         .from('images')
         .upload(fileName, optimizedFile, {
-          cacheControl: '3600',
+          cacheControl: '31536000',
           upsert: false,
-          contentType: 'image/jpeg'
+          contentType: 'image/webp'
         });
       
       if (error) throw error;

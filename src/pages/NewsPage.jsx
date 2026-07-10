@@ -132,9 +132,6 @@ const NewsPage = () => {
                       {news[currentNewsIndex].category || 'Official Update'}
                     </span>
                   </div>
-                  <p className="text-slate-600 leading-relaxed font-medium whitespace-pre-line text-lg mb-6">
-                    {news[currentNewsIndex].content.substring(0, 100)}...
-                  </p>
                   <p className="text-slate-600 leading-relaxed font-medium whitespace-pre-line text-base mb-6">
                     {news[currentNewsIndex].content}
                   </p>

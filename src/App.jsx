@@ -35,6 +35,7 @@ const AdminDashboard = lazy(() => import('./pages/AdminDashboard.jsx'));
 // 4. RESPONSIVE HOOKS
 import { useIsMobile, useIsDesktop, premiumEasings, pageTransitionVariants } from './hooks/useResponsiveMotion.js';
 import { useAutoScrollSections, enhancedAnimationVariants, useScrollAnimation } from './hooks/useEnhancedAnimations.js';
+import { trackSiteEvent } from './analytics.js';
 
 // Loading fallback component
 const PageLoader = () => (
@@ -81,6 +82,21 @@ function AppContent() {
       }
     }
   }, [location.pathname]);
+
+  useEffect(() => {
+    trackSiteEvent('page_view', location.pathname);
+  }, [location.pathname]);
+
+  useEffect(() => {
+    const trackClick = (event) => {
+      const target = event.target.closest('a, button');
+      if (!target || target.closest('[data-no-analytics]')) return;
+      const label = target.getAttribute('aria-label') || target.textContent?.trim() || target.href || 'Unlabelled action';
+      trackSiteEvent('click', label);
+    };
+    document.addEventListener('click', trackClick);
+    return () => document.removeEventListener('click', trackClick);
+  }, []);
 
   // Responsive animation settings (auto-scroll disabled)
   const getAnimationSettings = (mobileDuration = 0.4, desktopDuration = 0.6, mobileDelay = 0.05, desktopDelay = 0.1) => ({
