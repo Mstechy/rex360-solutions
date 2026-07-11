@@ -3,12 +3,22 @@ import { supabase } from './SupabaseClient';
 const visitorKey = 'rex360_visitor_id';
 
 const visitorId = () => {
-  let id = localStorage.getItem(visitorKey);
-  if (!id) {
-    id = crypto.randomUUID();
-    localStorage.setItem(visitorKey, id);
+  if (typeof window === 'undefined') {
+    return 'server';
   }
-  return id;
+
+  try {
+    let id = localStorage.getItem(visitorKey);
+    if (!id) {
+      id = typeof crypto !== 'undefined' && crypto.randomUUID
+        ? crypto.randomUUID()
+        : `visitor_${Date.now()}_${Math.random().toString(36).slice(2)}`;
+      localStorage.setItem(visitorKey, id);
+    }
+    return id;
+  } catch {
+    return `visitor_${Date.now()}_${Math.random().toString(36).slice(2)}`;
+  }
 };
 
 export const trackSiteEvent = async (eventType, label = '') => {

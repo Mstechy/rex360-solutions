@@ -10,6 +10,12 @@ const AnimatedCounter = ({ target, suffix = '+', duration = 2000 }) => {
   const ref = useRef(null);
 
   useEffect(() => {
+    if (typeof IntersectionObserver === 'undefined') {
+      setCount(target);
+      setIsVisible(true);
+      return;
+    }
+
     const observer = new IntersectionObserver(
       ([entry]) => {
         if (entry.isIntersecting && !isVisible) {

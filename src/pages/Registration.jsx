@@ -3,10 +3,9 @@ import { useParams, useNavigate } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
 import { Upload, CheckCircle, MessageCircle, ArrowRight, Loader, X, ArrowLeft, Briefcase, ShieldCheck, FileText } from 'lucide-react';
 import { motion } from 'framer-motion';
-import jsPDF from 'jspdf';
-import 'jspdf-autotable';
 import { supabase, testSupabaseConnection } from '../SupabaseClient';
 import { getValue } from '../utils';
+import { downloadRegistrationPdf } from '../utils/pdf';
 
 // --- 1. HUGE LIST OF BUSINESS CATEGORIES (100% PRESERVED) ---
 const BUSINESS_CATEGORIES = {
@@ -58,6 +57,8 @@ const Registration = () => {
   const [uploadStatus, setUploadStatus] = useState(null); // null, uploading, success, error
   const [statusMessage, setStatusMessage] = useState('');
   const [countdown, setCountdown] = useState(5);
+  const [paymentReference, setPaymentReference] = useState('');
+  const [submissionSnapshot, setSubmissionSnapshot] = useState(null);
 
   // Countdown timer effect - runs only when step is 'success'
   useEffect(() => {
@@ -179,18 +180,6 @@ const Registration = () => {
         updated.splice(index, 1);
         return { ...prev, [docName]: updated };
     });
-  };
-
-  const generatePDF = () => {
-    try {
-        const doc = new jsPDF();
-        doc.setFontSize(22);
-        doc.text("REX360 SOLUTIONS", 20, 20);
-        doc.setFontSize(14);
-        doc.text(`Service: ${serviceType}`, 20, 30);
-        doc.text(`Nature: ${nature}`, 20, 40);
-        doc.save(`REX360_${serviceType}.pdf`);
-    } catch (err) { console.error("PDF Failed", err); }
   };
 
   const currentPrice = prices[serviceType] || 0;
@@ -315,6 +304,18 @@ const Registration = () => {
         }
         
         console.log('✅ Registration saved successfully:', insertData);
+        setSubmissionSnapshot({
+            serviceType,
+            paymentReference: reference,
+            amount: currentPrice,
+            category,
+            nature,
+            fields: { ...fullDetails },
+            documentCounts: Object.fromEntries(
+              Object.entries(documentUrls).map(([docType, urls]) => [docType, Array.isArray(urls) ? urls.length : 0])
+            ),
+            submittedAt: new Date().toISOString(),
+        });
         setUploadStatus('success');
         setStatusMessage('');
         return insertData;
@@ -354,6 +355,7 @@ const Registration = () => {
       }
 
       console.log('✅ Payment verified on server:', result.verified);
+      setPaymentReference(reference);
       return result.verified;
     } catch (err) {
       console.error('💥 verifyPaymentOnServer error:', err);
@@ -440,6 +442,50 @@ const Registration = () => {
         alert('Failed to load payment system. Please check your internet connection and try again.');
       };
       document.head.appendChild(script);
+    }
+  };
+
+  const handleDownloadPdf = async () => {
+    try {
+      const formValues = submissionSnapshot?.fields || {};
+      const documentCounts = submissionSnapshot?.documentCounts || {};
+
+      await downloadRegistrationPdf({
+        filename: `${(formValues.surname || getValue('surname') || 'registration')}_${(formValues.firstname || getValue('firstname') || 'file')}_registration.pdf`,
+        title: 'REX360 Solutions Registration Summary',
+        subtitle: `Service: ${submissionSnapshot?.serviceType || serviceType}`,
+        sections: [
+          {
+            title: 'Applicant Details',
+            rows: [
+              { label: 'Service Type', value: submissionSnapshot?.serviceType || serviceType },
+              { label: 'Surname', value: formValues.surname || getValue('surname') },
+              { label: 'First Name', value: formValues.firstname || getValue('firstname') },
+              { label: 'Email', value: formValues.email || getValue('email') },
+              { label: 'Phone', value: formValues.phone || getValue('phone') },
+              { label: 'Payment Reference', value: submissionSnapshot?.paymentReference || paymentReference || 'N/A' },
+              { label: 'Payment Status', value: 'Paid' },
+              { label: 'Amount Paid', value: `₦${Number(submissionSnapshot?.amount || currentPrice || 0).toLocaleString()}` },
+            ],
+          },
+          {
+            title: 'Business Details',
+            rows: [
+              { label: 'Business Category', value: submissionSnapshot?.category || category || 'N/A' },
+              { label: 'Business Nature', value: submissionSnapshot?.nature || nature || 'N/A' },
+            ],
+          },
+          {
+            title: 'Uploaded Documents',
+            rows: Object.keys(files).map((docType) => ({
+              label: docType,
+              value: `${documentCounts[docType] || files[docType]?.length || 0} file(s)`,
+            })),
+          },
+        ],
+      });
+    } catch (err) {
+      alert(`PDF download failed: ${err.message}`);
     }
   };
 
@@ -862,6 +908,13 @@ const Registration = () => {
           </div>
 
           <div className="flex flex-col gap-4">
+            <button
+              onClick={handleDownloadPdf}
+              className="inline-flex items-center justify-center bg-slate-900 text-white px-10 py-4 rounded-full font-black text-lg shadow-xl hover:scale-105 transition-all transform"
+            >
+              <FileText className="mr-2" size={24} /> DOWNLOAD PDF COPY
+            </button>
+
             <a
               href="https://wa.me/2349048349548"
               className="inline-flex items-center bg-gradient-to-r from-green-500 to-green-600 text-white px-10 py-4 rounded-full font-black text-lg shadow-xl hover:scale-105 transition-all transform"

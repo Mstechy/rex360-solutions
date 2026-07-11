@@ -1,16 +1,19 @@
 import { defineConfig } from 'vite'
+import { fileURLToPath } from 'node:url'
 import react from '@vitejs/plugin-react'
 
 // https://vitejs.dev/config/
 export default defineConfig({
+  resolve: {
+    alias: {
+      'fast-png': fileURLToPath(new URL('./src/shims/fast-png.js', import.meta.url)),
+    },
+  },
   plugins: [react()],
   server: {
     port: 3000,
     open: true,
     cors: true,
-    hmr: {
-      port: 3000
-    },
     proxy: {
       '/supabase': {
         target: 'https://oohabvgbrzrewwrekkfy.supabase.co',
@@ -28,7 +31,6 @@ export default defineConfig({
           // Split vendor libraries into separate chunks
           'vendor-react': ['react', 'react-dom', 'react-router-dom'],
           'vendor-ui': ['lucide-react', 'framer-motion'],
-          'vendor-utils': ['jspdf', 'jspdf-autotable'],
         }
       }
     },

@@ -2,9 +2,8 @@ import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { Upload, CheckCircle, MessageCircle, ArrowRight, Loader, X, ArrowLeft, Briefcase, User, MapPin, Building2, FileText, CreditCard, ShieldCheck } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
-import jsPDF from 'jspdf';
-import 'jspdf-autotable';
 import { supabase } from '../SupabaseClient';
+import { downloadRegistrationPdf } from '../utils/pdf';
 
 // --- BUSINESS CATEGORIES (PRESERVED) ---
 const BUSINESS_CATEGORIES = {
@@ -150,6 +149,8 @@ const RegistrationWizard = ({ preSelectedService = null }) => {
   const [loading, setLoading] = useState(true);
   const [uploadStatus, setUploadStatus] = useState(null);
   const [successStep, setSuccessStep] = useState(false);
+  const [paymentReference, setPaymentReference] = useState('');
+  const [submissionSnapshot, setSubmissionSnapshot] = useState(null);
   const [category, setCategory] = useState('');
   const [nature, setNature] = useState('');
   
@@ -275,6 +276,20 @@ const RegistrationWizard = ({ preSelectedService = null }) => {
           // Save to database with payment reference
           saveToDatabase(paystackRef)
             .then(() => {
+              setPaymentReference(paystackRef);
+              setSubmissionSnapshot({
+                serviceType,
+                paymentReference: paystackRef,
+                amount: currentPrice,
+                category,
+                nature,
+                fields: { ...formData },
+                documentCounts: Object.fromEntries(
+                  Object.entries(files).map(([docType, items]) => [docType, Array.isArray(items) ? items.length : 0])
+                ),
+                submittedAt: new Date().toISOString(),
+              });
+
               // Clear form after success
               setFiles({ "ID Card": [], "Signature": [], "Passport": [] });
               setPreviews({ "ID Card": [], "Signature": [], "Passport": [] });
@@ -318,6 +333,50 @@ const RegistrationWizard = ({ preSelectedService = null }) => {
         setTimeout(() => handlePaystackPayment(config), 500);
       };
       document.head.appendChild(script);
+    }
+  };
+
+  const handleDownloadPdf = async () => {
+    try {
+      const snapshot = submissionSnapshot || {};
+
+      await downloadRegistrationPdf({
+        filename: `${(snapshot.fields?.surname || formData.surname || 'registration')}_${(snapshot.fields?.firstname || formData.firstname || 'file')}_registration.pdf`,
+        title: 'REX360 Solutions Registration Summary',
+        subtitle: `Service: ${snapshot.serviceType || serviceType}`,
+        sections: [
+          {
+            title: 'Applicant Details',
+            rows: [
+              { label: 'Service Type', value: snapshot.serviceType || serviceType },
+              { label: 'Surname', value: snapshot.fields?.surname || formData.surname },
+              { label: 'First Name', value: snapshot.fields?.firstname || formData.firstname },
+              { label: 'Other Name', value: snapshot.fields?.othername || formData.othername },
+              { label: 'Email', value: snapshot.fields?.email || formData.email },
+              { label: 'Phone', value: snapshot.fields?.phone || formData.phone },
+              { label: 'Payment Reference', value: snapshot.paymentReference || paymentReference || 'N/A' },
+              { label: 'Payment Status', value: 'Paid' },
+              { label: 'Amount Paid', value: `₦${Number(snapshot.amount || currentPrice || 0).toLocaleString()}` },
+            ],
+          },
+          {
+            title: 'Business Details',
+            rows: [
+              { label: 'Business Category', value: snapshot.category || category || 'N/A' },
+              { label: 'Business Nature', value: snapshot.nature || nature || 'N/A' },
+            ],
+          },
+          {
+            title: 'Uploaded Documents',
+            rows: Object.keys(files).map((docType) => ({
+              label: docType,
+              value: `${snapshot.documentCounts?.[docType] || files[docType]?.length || 0} file(s)`,
+            })),
+          },
+        ],
+      });
+    } catch (err) {
+      alert(`PDF download failed: ${err.message}`);
     }
   };
 
@@ -598,6 +657,16 @@ const RegistrationWizard = ({ preSelectedService = null }) => {
           >
             Redirecting you in a few seconds...
           </motion.p>
+
+          <div className="mt-8">
+            <button
+              onClick={handleDownloadPdf}
+              className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-full bg-blue-700 text-white font-semibold shadow-lg hover:bg-blue-800 transition-all"
+            >
+              <FileText size={18} />
+              Download PDF Copy
+            </button>
+          </div>
         </div>
       </div>
     );

@@ -9,7 +9,7 @@ export const useAutoScrollSections = (sections, enabled = true, interval = 8000)
 
   // Intersection Observer to detect when user manually scrolls
   useEffect(() => {
-    if (!enabled) return;
+    if (!enabled || typeof IntersectionObserver === 'undefined') return;
 
     observerRef.current = new IntersectionObserver(
       (entries) => {
@@ -158,6 +158,11 @@ export const useScrollAnimation = (threshold = 0.1) => {
   const ref = useRef(null);
 
   useEffect(() => {
+    if (typeof IntersectionObserver === 'undefined') {
+      setIsVisible(true);
+      return;
+    }
+
     const observer = new IntersectionObserver(
       ([entry]) => {
         if (entry.isIntersecting) {
