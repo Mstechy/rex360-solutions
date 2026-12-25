@@ -111,7 +111,7 @@ function AppContent() {
         || 'Unlabelled action';
       void trackSiteEvent('click', label, {
         event_name: 'click',
-        link_url: target.href || undefined,
+        destination: target.href || undefined,
       });
     };
     document.addEventListener('click', trackClick);

@@ -1,89 +1,40 @@
-
-import React, { useState, useEffect,} from 'react';
-import { supabase } from '../SupabaseClient'; // Connect to Admin Data
+import React, { useEffect, useState } from 'react';
+import { supabase } from '../SupabaseClient';
 
 const NigeriaSymbol = () => {
-  // 1. State for the dynamic image
-  const [sealImage, setSealImage] = useState('/oat.png');
+  const [sealImage, setSealImage] = useState('');
 
-  // 2. Fetch the "Real" seal from Supabase
   useEffect(() => {
-    const fetchSeal = async () => {
-      console.log('🔍 Fetching oat_seal from Supabase...');
-      
-      const { data, error } = await supabase
-        .from('site_assets')
-        .select('image_url')
-        .eq('key', 'oat_seal') // Matches the key we set in Admin
-        .single();
-
-      console.log('📥 Supabase response for oat_seal:', { data, error });
-
-      if (error) {
-        console.error('❌ Error fetching oat_seal:', error);
-        return;
-      }
-
-      if (data && data.image_url) {
-        console.log('✅ OAT Seal URL fetched:', data.image_url);
-        setSealImage(data.image_url);
-      } else {
-        console.log('⚠️ No image_url in data for oat_seal');
-      }
-    };
-
-    fetchSeal();
+    let active = true;
+    supabase
+      .from('site_assets')
+      .select('image_url')
+      .eq('key', 'oat_seal')
+      .maybeSingle()
+      .then(({ data }) => {
+        if (active && data?.image_url) setSealImage(data.image_url);
+      });
+    return () => { active = false; };
   }, []);
 
+  if (!sealImage) return null;
+
   return (
-    <section className="py-8 bg-gradient-to-b from-white to-green-50 px-4 sm:px-8 flex flex-col items-center text-center">
-      <div className="max-w-3xl mx-auto">
-
-        {/* Central Image Container */}
-        <div className="flex justify-center items-center space-x-4 md:space-x-6 mb-4">
-          {/* Left Decorative Pillar */}
-          <div className="w-1 h-16 md:w-1.5 md:h-20 bg-cac-green rounded-full hidden md:block opacity-80"></div>
-
-          <div className="relative group">
-            {/* Pulse Effect */}
-            <div className="absolute -inset-1 md:-inset-1.5 bg-green-400 rounded-full blur-lg md:blur-xl opacity-30 group-hover:opacity-50 animate-pulse transition-opacity"></div>
-
-            {/* Dynamic Image Container */}
-            <div className="relative w-24 h-24 md:w-32 md:h-32 rounded-full border-2 md:border-3 border-white shadow-lg md:shadow-xl overflow-hidden bg-white flex items-center justify-center">
-              <img
-                src={sealImage}
-                alt="Strength of Nigeria"
-                className="w-full h-full object-cover transform transition-transform duration-500 group-hover:scale-110"
-                loading="lazy"
-                decoding="async"
-                onError={(e) => {
-                  e.target.src = "/oat.png"; // Fallback if DB link breaks
-                }}
-              />
-            </div>
-          </div>
-
-          {/* Right Decorative Pillar */}
-          <div className="w-1 h-16 md:w-1.5 md:h-20 bg-cac-green rounded-full hidden md:block opacity-80"></div>
-        </div>
-
-        {/* Text Section */}
-        <h2 className="text-xl md:text-2xl font-black text-cac-blue uppercase tracking-tighter mb-3">
-          Authored by the Strength of Nigeria
-        </h2>
-
-        <div className="max-w-xl mx-auto space-y-2">
-          <p className="text-slate-600 font-semibold leading-relaxed text-xs md:text-sm">
-            Rex360 Solutions operates under the strict guidelines of the Corporate Affairs Commission
-            to deliver authentic, verified, and federally recognized registration services for all
-            Nigerian entrepreneurs.
-          </p>
-
-          {/* Small Verification Badge */}
-          <div className="inline-flex items-center space-x-2 bg-cac-blue text-white px-2 py-0.5 rounded-full text-[8px] md:text-[9px] font-black tracking-widest uppercase">
-            <span>Official Accredited Partner</span>
-          </div>
-        </div>
+    <section className="py-8 bg-white px-4 sm:px-8 text-center">
+      <div className="mx-auto max-w-3xl">
+        <img
+          src={sealImage}
+          alt="REX360 Solutions accreditation seal"
+          className="mx-auto h-24 w-24 rounded-full object-contain md:h-28 md:w-28"
+          width="224"
+          height="224"
+          loading="lazy"
+          decoding="async"
+        />
+        <p className="mt-4 text-xs font-black uppercase tracking-[0.18em] text-cac-blue">A clear record matters</p>
+        <p className="mx-auto mt-2 max-w-xl text-sm leading-relaxed text-slate-500">
+          We keep the final documentation and the next action visible, so your registration does not disappear into a black box.
+        </p>
       </div>
     </section>
   );

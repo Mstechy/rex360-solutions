@@ -2,6 +2,7 @@ import { supabase } from './SupabaseClient';
 
 const visitorKey = 'rex360_visitor_id';
 const sessionKey = 'rex360_session_started';
+const sessionIdKey = 'rex360_session_id';
 
 const createUuid = () => {
   if (typeof crypto !== 'undefined' && crypto.randomUUID) {
@@ -37,6 +38,20 @@ const visitorId = () => {
   }
 };
 
+const sessionId = () => {
+  if (typeof window === 'undefined') return 'server';
+  try {
+    let id = sessionStorage.getItem(sessionIdKey);
+    if (!id) {
+      id = createUuid();
+      sessionStorage.setItem(sessionIdKey, id);
+    }
+    return id;
+  } catch {
+    return createUuid();
+  }
+};
+
 const pushDataLayer = (event, parameters = {}) => {
   if (typeof window === 'undefined') return;
   window.dataLayer = window.dataLayer || [];
@@ -59,11 +74,18 @@ export const trackSiteEvent = async (eventType, label = '', parameters = {}) => 
   });
 
   try {
+    const metadata = Object.fromEntries(
+      Object.entries(parameters)
+        .filter(([key]) => ['event_name', 'destination', 'depth_percent'].includes(key))
+        .map(([key, value]) => [key, typeof value === 'string' ? value.slice(0, 200) : value])
+    );
     await supabase.from('site_events').insert([{
       visitor_id: visitorId(),
+      session_id: sessionId(),
       event_type: eventType,
       event_label: safeLabel,
-      page_path: window.location.pathname
+      page_path: window.location.pathname,
+      metadata
     }]);
   } catch {
     // Analytics must never interrupt a customer action when the table has not

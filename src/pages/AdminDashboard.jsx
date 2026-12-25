@@ -888,37 +888,50 @@ const RevenueManager = ({ registrations }) => {
   );
 };
 
-//  6. ASSETS MANAGER (FIXED)
+//  6. ASSETS MANAGER
 const AssetsManager = ({ assets, fetchData, handleUpload, uploadingId }) => {
-  // STRICT KEYS: Matches AgentIntro.jsx and NigeriaSymbol.jsx
   const assetSettings = [
-    { key: 'agent_photo', label: 'Doris Profile Photo' },
-    { key: 'oat_seal', label: 'Nigeria Accreditation Seal' }
+    { key: 'agent_photo', label: 'Doris profile photo', shape: 'square' },
+    { key: 'oat_seal', label: 'Accreditation seal', shape: 'square' },
+    { key: 'certificate_1', label: 'Certificate proof 01', shape: 'wide' },
+    { key: 'certificate_2', label: 'Certificate proof 02', shape: 'wide' },
+    { key: 'proof_1', label: 'Delivery proof 01', shape: 'portrait' },
+    { key: 'proof_2', label: 'Delivery proof 02', shape: 'portrait' },
+    { key: 'proof_3', label: 'Delivery proof 03', shape: 'portrait' },
+    { key: 'proof_4', label: 'Delivery proof 04', shape: 'portrait' }
   ];
 
   return (
-    <div className="grid grid-cols-1 md:grid-cols-2 gap-6 pb-20">
+    <div className="space-y-5 pb-20">
+      <div className="rounded-2xl border border-emerald-100 bg-emerald-50 p-4 text-sm text-emerald-950">
+        <strong className="block font-black">Publishing assets</strong>
+        <span>Images are resized and converted to WebP before storage. Empty proof slots stay hidden from the public website.</span>
+      </div>
+      <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
       {assetSettings.map((item) => {
         const assetData = assets.find(a => a.key === item.key) || {};
+        const previewClass = item.shape === 'portrait' ? 'aspect-[4/5]' : item.shape === 'wide' ? 'aspect-[16/9]' : 'aspect-square';
 
         return (
-          <div key={item.key} className="bg-white p-6 md:p-8 rounded-2xl border shadow-sm text-center flex flex-col items-center">
+          <div key={item.key} className="bg-white p-5 md:p-6 rounded-2xl border shadow-sm flex flex-col">
             <h4 className="font-bold text-[10px] uppercase text-slate-400 mb-6 tracking-widest">{item.label}</h4>
 
-            <div className="w-40 h-40 md:w-52 md:h-52 rounded-full overflow-hidden border-4 border-white shadow-xl mb-6 bg-slate-50">
-              <img
-                src={assetData.image_url || 'https://placehold.co/400x400?text=Upload+Asset'}
-                className={`w-full h-full object-cover ${uploadingId === item.key ? 'opacity-30 animate-pulse' : ''}`}
+            <div className={`${previewClass} w-full overflow-hidden rounded-xl border bg-slate-50 mb-5`}>
+              {assetData.image_url ? <img
+                src={assetData.image_url}
+                className={`h-full w-full object-cover ${uploadingId === item.key ? 'opacity-30 animate-pulse' : ''}`}
                 alt={item.label}
-              />
+                width="800"
+                height="800"
+              /> : <div className="flex h-full items-center justify-center text-xs font-bold uppercase tracking-widest text-slate-400">Not uploaded</div>}
             </div>
 
-            <label className="bg-blue-600 text-white px-8 py-3 rounded-full font-black text-[10px] md:text-xs cursor-pointer block hover:bg-green-600 transition-all shadow-lg uppercase">
-              {uploadingId === item.key ? 'CONNECTING...' : 'REPLACE PHOTO'}
+            <label className="inline-flex w-fit cursor-pointer items-center rounded-full bg-slate-900 px-5 py-3 text-[10px] font-black uppercase tracking-widest text-white transition hover:bg-emerald-700">
+              {uploadingId === item.key ? 'Optimizing...' : assetData.image_url ? 'Replace image' : 'Upload image'}
               <input
                 type="file"
                 className="hidden"
-                accept="image/*"
+                accept="image/jpeg,image/png,image/webp"
                 onChange={async (e) => {
                   const file = e.target.files[0];
                   if (!file) return;
@@ -930,9 +943,10 @@ const AssetsManager = ({ assets, fetchData, handleUpload, uploadingId }) => {
                     // 2. Use upsert to insert if not exists, or update if exists
                     const { error } = await supabase
                       .from('site_assets')
-                      .upsert({ 
-                        key: item.key, 
-                        image_url: newUrl 
+                    .upsert({ 
+                      key: item.key, 
+                      image_url: newUrl,
+                      description: item.label
                       }, { 
                         onConflict: 'key',
                         ignoreDuplicates: false 
@@ -952,6 +966,7 @@ const AssetsManager = ({ assets, fetchData, handleUpload, uploadingId }) => {
           </div>
         );
       })}
+      </div>
     </div>
   );
 };
@@ -1054,7 +1069,7 @@ const AdminDashboard = () => {
       // Analytics is optional so a missing table never blocks the operational dashboard.
       const analyticsResult = await supabase
         .from('site_events')
-        .select('id, created_at, visitor_id, event_type, event_label, page_path')
+        .select('id, created_at, visitor_id, session_id, event_type, event_label, page_path, metadata')
         .order('created_at', { ascending: false })
         .limit(500);
       
@@ -1143,7 +1158,12 @@ const AdminDashboard = () => {
     setUploadingId(contextId);
     try {
       const isHeroSlide = contextId === 'slide-upload';
-      const optimizedFile = await compressImage(file, isHeroSlide ? 1600 : 800, isHeroSlide ? 900 : 800);
+      const isProof = contextId.startsWith('proof_') || contextId.startsWith('certificate_');
+      const optimizedFile = await compressImage(
+        file,
+        isHeroSlide ? 1600 : isProof ? 1200 : 1000,
+        isHeroSlide ? 900 : isProof ? 1600 : 1200
+      );
       const fileName = `${Date.now()}_${contextId}.webp`;
       
       // Upload with public read access

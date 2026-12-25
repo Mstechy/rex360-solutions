@@ -5,7 +5,6 @@ import { motion, AnimatePresence } from 'framer-motion'; // 3. Added Framer Moti
 import { supabase } from '../SupabaseClient';
 import FloatingContact from '../components/FloatingContact';
 import Footer from '../components/Footer';
-import newsImage from '/newsimage.png.jpg'; // Import the news image
 
 const NewsPage = () => {
   const [news, setNews] = useState([]);
@@ -59,18 +58,7 @@ const NewsPage = () => {
         </button>
       </div>
 
-      {/* 1. Header Section - Compact Professional Image */}
-      <div className="relative overflow-hidden h-96 md:h-[500px] flex items-center justify-center bg-slate-50">
-        <img
-          src={newsImage}
-          alt="News Image"
-          className="w-full h-full object-contain"
-          loading="eager"
-          decoding="async"
-        />
-      </div>
-
-      {/* 2. Sequential News Display */}
+      {/* Editorial archive: published content is sourced from Supabase. */}
       <div className="max-w-5xl mx-auto px-6 py-16">
         <h1 className="text-4xl md:text-5xl font-black text-slate-900 mb-12 tracking-tight">CAC News & Business Registration Updates</h1>
 
