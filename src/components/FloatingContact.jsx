@@ -1,46 +1,27 @@
 import React from 'react';
-import { FaWhatsapp } from 'react-icons/fa';
-import { Mail } from 'lucide-react';
+import { Mail, MessageCircle } from 'lucide-react';
 
-const FloatingContact = () => {
-  return (
-    <div className="fixed bottom-6 right-6 z-[1000] flex flex-col items-end space-y-4">
-      
-      {/* Email Pop-out (Desktop Only) */}
-      <div className="hidden md:flex flex-col items-end space-y-2 mb-2">
-        <div className="bg-white px-4 py-2 rounded-lg shadow-xl border border-slate-100 flex items-center space-x-2 animate-bounce">
-          <Mail size={16} className="text-cac-blue" />
-          <span className="text-xs font-bold text-slate-700">info@rex360solutions.com</span>
-        </div>
+const whatsappUrl = 'https://wa.me/2349048349548?text=Hello%20REX360%20Solutions%2C%20I%20want%20to%20register%20my%20business.%20Please%20guide%20me%20on%20the%20process%20and%20pricing.';
+
+const FloatingContact = () => (
+  <div className="fixed bottom-5 right-5 z-[1000]">
+    <div className="group relative">
+      <div className="pointer-events-none absolute bottom-full right-0 mb-3 hidden w-max items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-bold text-slate-700 opacity-0 shadow-lg transition duration-200 group-hover:opacity-100 md:flex">
+        <Mail size={14} className="text-cac-blue" aria-hidden="true" />
+        Chat with the REX360 team
       </div>
-
-      {/* The WhatsApp Button */}
-      <a 
-        href="https://wa.me/2349048349548?text=Hello%20REX360%20Solutions%2C%20I%20want%20to%20register%20my%20business.%20Please%20guide%20me%20on%20the%20process%20and%20pricing." 
-        target="_blank" 
+      <a
+        href={whatsappUrl}
+        target="_blank"
         rel="noopener noreferrer"
-        className="relative group"
+        aria-label="Chat with the REX360 team on WhatsApp"
+        data-analytics-label="floating_whatsapp"
+        className="flex h-12 w-12 items-center justify-center rounded-full bg-[#25D366] text-white shadow-[0_8px_24px_rgba(37,211,102,.28)] transition duration-200 hover:-translate-y-1 hover:shadow-[0_12px_28px_rgba(37,211,102,.35)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-emerald-600 md:h-14 md:w-14"
       >
-        {/* 1. The Red Notification Badge (Kept) */}
-        <div className="absolute -top-1 -right-1 w-6 h-6 bg-red-600 text-white text-[10px] font-black rounded-full flex items-center justify-center animate-pulse z-20 border-2 border-white shadow-sm">
-          1
-        </div>
-
-        {/* 2. The Ripple/Heartbeat Animation (NEW) */}
-        <span className="absolute inline-flex h-full w-full rounded-full bg-green-400 opacity-75 animate-ping duration-1000"></span>
-        
-        {/* 3. The Main Icon Button */}
-        <div className="relative z-10 bg-[#25D366] p-4 rounded-full shadow-[0_4px_20px_rgba(37,211,102,0.4)] text-white transform transition-all duration-300 hover:scale-110 hover:rotate-12 flex items-center justify-center w-16 h-16">
-          <FaWhatsapp size={32} />
-        </div>
-
-        {/* 4. Hover Label (Kept) */}
-        <span className="absolute right-full mr-4 top-1/2 -translate-y-1/2 bg-slate-800 text-white px-4 py-2 rounded-xl text-xs font-bold whitespace-nowrap opacity-0 group-hover:opacity-100 transition-all duration-300 transform translate-x-2 group-hover:translate-x-0 shadow-xl">
-          Chat with Doris
-        </span>
+        <MessageCircle size={26} strokeWidth={2.2} aria-hidden="true" />
       </a>
     </div>
-  );
-};
+  </div>
+);
 
 export default FloatingContact;
