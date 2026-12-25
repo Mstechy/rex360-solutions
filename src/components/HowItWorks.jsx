@@ -8,12 +8,12 @@ const steps = [
 ];
 
 const HowItWorks = () => (
-  <section className="process-section">
+  <section className="process-section" id="how-it-works" aria-labelledby="how-it-works-title">
     <div className="content-shell">
       <div className="process-section__header">
         <div>
           <span className="section-kicker">The workflow</span>
-          <h2>A simple route from request to record.</h2>
+          <h2 id="how-it-works-title">A simple route from request to record.</h2>
         </div>
         <p>Four deliberate handoffs keep the work easy to follow without making the process feel heavy.</p>
       </div>
