@@ -4,6 +4,14 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 
+  <!-- Google Tag Manager: the data layer is created before the container loads so
+       route changes and interaction events can be queued safely in this SPA. -->
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    window.dataLayer.push({ 'gtm.start': new Date().getTime(), event: 'gtm.js' });
+  </script>
+  <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-KX69JWS6"></script>
+
   <!-- Primary Meta Tags -->
   <title>REX360 SOLUTIONS | CAC Accredited Agency Nigeria | Accredited CAC Agent</title>
   <meta name="title" content="REX360 SOLUTIONS | CAC Accredited Agency Nigeria | Accredited CAC Agent">
@@ -80,11 +88,6 @@
        loaded by this site, so a preconnect there opens a connection nobody
        uses and delays the connection that IS used.) -->
   <link rel="preconnect" href="https://oohabvgbrzrewwrekkfy.supabase.co">
-
-  <!-- LCP: the hero image is rendered by React after JS boots, so without this
-       hint its download would not start until the bundle has been parsed.
-       type= lets browsers that lack WebP skip this and fetch the JPEG instead. -->
-  <link rel="preload" as="image" href="/newsimage.webp" type="image/webp" fetchpriority="high">
 
   <!-- NOTE: do NOT hand-write preload/modulepreload for /src/*.jsx or /src/*.css.
        Vite rewrites those into /assets/*.js + /assets/*.css at build time and
@@ -306,6 +309,9 @@
   </script>
 </head>
 <body>
+  <!-- Google Tag Manager (noscript) -->
+  <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-KX69JWS6" height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+  <!-- End Google Tag Manager (noscript) -->
   <div id="root"></div>
 
   <script type="module" src="/src/main.jsx"></script>

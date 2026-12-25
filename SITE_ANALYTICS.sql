@@ -4,10 +4,17 @@ CREATE TABLE IF NOT EXISTS public.site_events (
   id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
   created_at timestamptz NOT NULL DEFAULT now(),
   visitor_id uuid NOT NULL,
-  event_type text NOT NULL CHECK (event_type IN ('page_view', 'click')),
+  session_id text,
+  event_type text NOT NULL,
   event_label text,
-  page_path text NOT NULL
+  page_path text NOT NULL,
+  metadata jsonb NOT NULL DEFAULT '{}'::jsonb
 );
+
+-- Safe upgrades for installations created from an older version of this file.
+ALTER TABLE public.site_events ADD COLUMN IF NOT EXISTS session_id text;
+ALTER TABLE public.site_events ADD COLUMN IF NOT EXISTS metadata jsonb NOT NULL DEFAULT '{}'::jsonb;
+ALTER TABLE public.site_events DROP CONSTRAINT IF EXISTS site_events_event_type_check;
 
 CREATE INDEX IF NOT EXISTS site_events_created_at_idx ON public.site_events (created_at DESC);
 CREATE INDEX IF NOT EXISTS site_events_visitor_id_idx ON public.site_events (visitor_id);
