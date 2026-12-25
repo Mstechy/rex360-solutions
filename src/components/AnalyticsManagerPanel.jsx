@@ -17,7 +17,7 @@ const serviceOf = (event) => {
 
 const shortId = (value) => value ? `${String(value).slice(0, 8)}…` : '—';
 
-const AnalyticsManagerPanel = ({ events }) => {
+const AnalyticsManagerPanel = ({ events, analyticsError = '' }) => {
   const [range, setRange] = useState('all');
   const [serviceFilter, setServiceFilter] = useState('all');
   const [eventFilter, setEventFilter] = useState('all');
@@ -55,6 +55,7 @@ const AnalyticsManagerPanel = ({ events }) => {
 
   return (
     <div className="space-y-5 pb-20">
+      {analyticsError && <div className="rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900"><strong className="block font-black">Analytics table is not ready</strong><span className="mt-1 block">Run <code className="rounded bg-amber-100 px-1">SITE_ANALYTICS.sql</code> in Supabase, then refresh this dashboard.</span><span className="mt-2 block text-xs text-amber-700">Database message: {analyticsError}</span></div>}
       <div className="flex flex-col gap-4 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm lg:flex-row lg:items-center lg:justify-between">
         <div>
           <p className="text-[10px] font-black uppercase tracking-[0.22em] text-emerald-700">Visitor intelligence</p>

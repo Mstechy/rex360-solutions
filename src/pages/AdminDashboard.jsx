@@ -1013,6 +1013,7 @@ const AdminDashboard = () => {
   const [data, setData] = useState({ registrations: [], services: [], news: [], slides: [], assets: [], analytics: [] });
   const [connectionStatus, setConnectionStatus] = useState('connecting'); // connecting, connected, error
   const [errorMsg, setErrorMsg] = useState('');
+  const [analyticsError, setAnalyticsError] = useState('');
   const [authChecked, setAuthChecked] = useState(false);
   const [adminEmail, setAdminEmail] = useState('');
 
@@ -1048,6 +1049,7 @@ const AdminDashboard = () => {
     setLoading(true);
     setConnectionStatus('connecting');
     setErrorMsg('');
+    setAnalyticsError('');
     
     try {
       console.log('📡 Connecting to Supabase...');
@@ -1073,6 +1075,7 @@ const AdminDashboard = () => {
         .select('id, created_at, visitor_id, session_id, event_type, event_label, page_path, metadata')
         .order('created_at', { ascending: false })
         .limit(500);
+      setAnalyticsError(analyticsResult.error?.message || '');
       
       try {
         console.log('💰 Fetching services...');
@@ -1312,7 +1315,7 @@ const AdminDashboard = () => {
           {activeTab === 'news' && <NewsManager news={data.news} fetchData={fetchData} />}
           {activeTab === 'slides' && <SlidesManager slides={data.slides} fetchData={fetchData} handleUpload={handleUpload} uploadingId={uploadingId} />}
           {activeTab === 'assets' && <AssetsManager assets={data.assets} fetchData={fetchData} handleUpload={handleUpload} uploadingId={uploadingId} />}
-          {activeTab === 'analytics' && <AnalyticsManagerPanel events={data.analytics} />}
+          {activeTab === 'analytics' && <AnalyticsManagerPanel events={data.analytics} analyticsError={analyticsError} />}
         </div>
       </div>
     </div>
