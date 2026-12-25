@@ -86,6 +86,8 @@ const ServicesSection = () => {
                   to={`/services?service=${encodeURIComponent(service.name)}`}
                   className={`service-card ${index === 0 ? 'service-card--featured' : ''}`}
                   data-analytics-label={`service_${service.name}`}
+                  data-analytics-service={service.name}
+                  data-analytics-source="homepage_services"
                 >
                   <div className="service-card__topline"><span>0{index + 1}</span><ArrowUpRight size={17} /></div>
                   <div className="service-card__icon"><Icon size={21} strokeWidth={1.8} /></div>

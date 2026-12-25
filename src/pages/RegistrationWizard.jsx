@@ -816,6 +816,9 @@ const RegistrationWizard = ({ preSelectedService = null }) => {
                         key={name}
                         type="button"
                         onClick={() => setServiceType(name)}
+                        data-analytics-label={`registration_service_${name}`}
+                        data-analytics-service={name}
+                        data-analytics-source="registration_wizard"
                         className={`p-6 rounded-xl border-2 transition-all text-left ${
                           serviceType === name
                             ? 'border-blue-600 bg-blue-50'

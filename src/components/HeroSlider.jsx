@@ -128,6 +128,8 @@ const HeroSlider = () => {
                   to={`/services?service=${encodeURIComponent(service.name)}`}
                   className="hero-service-chip"
                   data-analytics-label={`hero_service_${service.name}`}
+                  data-analytics-service={service.name}
+                  data-analytics-source="hero_services"
                 >
                   <span>{service.name}</span>
                   <strong>{formatPrice(service.price)}</strong>

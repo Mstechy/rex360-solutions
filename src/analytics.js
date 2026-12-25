@@ -76,7 +76,7 @@ export const trackSiteEvent = async (eventType, label = '', parameters = {}) => 
   try {
     const metadata = Object.fromEntries(
       Object.entries(parameters)
-        .filter(([key]) => ['event_name', 'destination', 'depth_percent'].includes(key))
+        .filter(([key]) => ['event_name', 'destination', 'depth_percent', 'service_name', 'source'].includes(key))
         .map(([key, value]) => [key, typeof value === 'string' ? value.slice(0, 200) : value])
     );
     await supabase.from('site_events').insert([{

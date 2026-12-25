@@ -244,6 +244,9 @@ const ServiceRow = ({ service, index }) => {
         <div className="flex flex-wrap gap-4">
           <button
             onClick={handleApplyNow}
+            data-analytics-label={`service_apply_${service.name}`}
+            data-analytics-service={service.name}
+            data-analytics-source="services_page"
             className="px-8 py-3 rounded-xl font-bold text-black transition-all hover:opacity-90 flex items-center gap-2"
             style={{ backgroundColor: '#D4AF37' }}
           >

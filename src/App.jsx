@@ -142,6 +142,8 @@ function AppContent() {
       void trackSiteEvent('click', label, {
         event_name: 'click',
         destination: target.href || undefined,
+        service_name: target.dataset.analyticsService || undefined,
+        source: target.dataset.analyticsSource || undefined,
       });
     };
     document.addEventListener('click', trackClick);
