@@ -7,6 +7,7 @@ import {
 import JSZip from 'jszip';
 import { supabase } from '../SupabaseClient';
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, BarChart, Bar } from 'recharts';
+import AnalyticsManagerPanel from '../components/AnalyticsManagerPanel.jsx';
 
 // — HELPER: FAST IMAGE COMPRESSOR —
 const compressImage = (file, maxWidth = 1600, maxHeight = 900) => {
@@ -1311,7 +1312,7 @@ const AdminDashboard = () => {
           {activeTab === 'news' && <NewsManager news={data.news} fetchData={fetchData} />}
           {activeTab === 'slides' && <SlidesManager slides={data.slides} fetchData={fetchData} handleUpload={handleUpload} uploadingId={uploadingId} />}
           {activeTab === 'assets' && <AssetsManager assets={data.assets} fetchData={fetchData} handleUpload={handleUpload} uploadingId={uploadingId} />}
-          {activeTab === 'analytics' && <AnalyticsManager events={data.analytics} />}
+          {activeTab === 'analytics' && <AnalyticsManagerPanel events={data.analytics} />}
         </div>
       </div>
     </div>
