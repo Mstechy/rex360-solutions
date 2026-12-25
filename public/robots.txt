@@ -1,6 +1,7 @@
 User-agent: *
 Allow: /
 Disallow: /admin
-Disallow: /admin/dashboard
+Disallow: /register
+Disallow: /apply
 
 Sitemap: https://www.rex360solutions.com/sitemap.xml

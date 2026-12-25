@@ -61,7 +61,7 @@ function AppContent() {
 
   // Update meta tags for homepage
   useEffect(() => {
-    if (location.pathname === '/') {
+    if (false && location.pathname === '/') {
       document.title = "REX360 Solutions | CAC Accredited Agency Nigeria | Business Registration Lagos";
       const metaDescription = document.querySelector('meta[name="description"]');
       if (metaDescription) {
@@ -90,6 +90,36 @@ function AppContent() {
         });
       }
     }
+  }, [location.pathname]);
+
+  useEffect(() => {
+    const seo = location.pathname === '/services'
+      ? { title: 'CAC Registration Services & Prices in Nigeria | REX360 Solutions', description: 'Compare REX360 Solutions services for business name, company and NGO registration in Nigeria, then start your application online.' }
+      : location.pathname === '/news'
+        ? { title: 'CAC News & Business Registration Updates | REX360 Solutions', description: 'Practical updates and guidance for CAC registration, business compliance and founders in Nigeria.' }
+        : location.pathname.startsWith('/admin')
+          ? { title: 'Admin | REX360 Solutions', description: 'REX360 Solutions administration workspace.' }
+          : location.pathname.startsWith('/register') || location.pathname.startsWith('/apply')
+            ? { title: 'Start CAC Registration | REX360 Solutions', description: 'Submit the information required to start your REX360 Solutions registration request.' }
+            : { title: 'CAC Business Registration in Nigeria | REX360 Solutions', description: 'Register a business name, company or NGO in Nigeria with clear requirements, online support and a direct WhatsApp channel for your next step.' };
+    const canonicalBase = 'https://www.rex360solutions.com';
+    const canonicalPath = location.pathname === '/' ? '/' : location.pathname.replace(/\/$/, '');
+    const shouldIndex = location.pathname === '/' || location.pathname === '/services' || location.pathname === '/news';
+    const setMeta = (selector, attribute, value) => {
+      const element = document.querySelector(selector);
+      if (element) element.setAttribute(attribute, value);
+    };
+    document.title = seo.title;
+    setMeta('meta[name="description"]', 'content', seo.description);
+    setMeta('meta[name="robots"]', 'content', shouldIndex ? 'index, follow' : 'noindex, nofollow');
+    setMeta('meta[property="og:title"]', 'content', seo.title);
+    setMeta('meta[property="og:description"]', 'content', seo.description);
+    setMeta('meta[property="og:url"]', 'content', `${canonicalBase}${canonicalPath}`);
+    setMeta('meta[name="twitter:title"]', 'content', seo.title);
+    setMeta('meta[name="twitter:description"]', 'content', seo.description);
+    setMeta('meta[name="twitter:url"]', 'content', `${canonicalBase}${canonicalPath}`);
+    const canonical = document.querySelector('link[rel="canonical"]');
+    if (canonical) canonical.setAttribute('href', `${canonicalBase}${canonicalPath}`);
   }, [location.pathname]);
 
   useEffect(() => {
