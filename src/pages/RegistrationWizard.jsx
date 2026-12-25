@@ -4,6 +4,7 @@ import { Upload, CheckCircle, MessageCircle, ArrowRight, Loader, X, ArrowLeft, B
 import { motion, AnimatePresence } from 'framer-motion';
 import { supabase } from '../SupabaseClient';
 import { downloadRegistrationPdf } from '../utils/pdf';
+import { optimizeImageUpload } from '../utils/optimizeImage';
 
 // --- BUSINESS CATEGORIES (PRESERVED) ---
 const BUSINESS_CATEGORIES = {
@@ -547,15 +548,16 @@ const RegistrationWizard = ({ preSelectedService = null }) => {
           }
 
           const uploadPromises = filesToUpload[key].map(async (file, i) => {
+            const uploadFile = await optimizeImageUpload(file);
             const timestamp = Date.now();
             const randomStr = Math.random().toString(36).substring(7);
-            const fileExt = file.name.split('.').pop() || 'unknown';
+            const fileExt = uploadFile.type === 'image/webp' ? 'webp' : (file.name.split('.').pop() || 'unknown');
             const fileName = `${timestamp}_${i}_${randomStr}.${fileExt}`;
             const path = `documents/${key}/${fileName}`;
 
             const { error: uploadErr } = await supabase.storage
               .from('documents')
-              .upload(path, file, { upsert: false });
+              .upload(path, uploadFile, { upsert: false, contentType: uploadFile.type });
 
             if (uploadErr) throw new Error(`Failed to upload ${key}: ${uploadErr.message}`);
 

@@ -6,6 +6,7 @@ import { motion } from 'framer-motion';
 import { supabase } from '../SupabaseClient';
 import { getValue } from '../utils';
 import { downloadRegistrationPdf } from '../utils/pdf';
+import { optimizeImageUpload } from '../utils/optimizeImage';
 
 // --- 1. HUGE LIST OF BUSINESS CATEGORIES (100% PRESERVED) ---
 const BUSINESS_CATEGORIES = {
@@ -231,9 +232,10 @@ const Registration = () => {
             
             const uploadPromises = files[key].map(async (file, i) => {
                 try {
+                    const uploadFile = await optimizeImageUpload(file);
                     const timestamp = Date.now();
                     const randomStr = Math.random().toString(36).substring(7);
-                    const fileExt = file.name.split('.').pop() || 'unknown';
+                    const fileExt = uploadFile.type === 'image/webp' ? 'webp' : (file.name.split('.').pop() || 'unknown');
                     const fileName = `${timestamp}_${i}_${randomStr}.${fileExt}`;
                     const path = `documents/${key}/${fileName}`;
                     
@@ -241,7 +243,7 @@ const Registration = () => {
                     
                     const { data: uploadData, error: uploadErr } = await supabase.storage
                         .from('documents')
-                        .upload(path, file, { upsert: false });
+                        .upload(path, uploadFile, { upsert: false, contentType: uploadFile.type });
                     
                     if (uploadErr) {
                         console.error(`❌ Upload error for ${key}:`, uploadErr.message);
