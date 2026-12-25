@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
   Edit3, Trash2, Camera, DollarSign, Newspaper, Layout,
-  Check, Loader, Image as ImageIcon, X, FileText, Eye, Menu, TrendingUp, LogOut
+  Check, Loader, Image as ImageIcon, X, FileText, Eye, Menu, TrendingUp, LogOut, Activity, Users
 } from 'lucide-react';
 import JSZip from 'jszip';
 import { supabase } from '../SupabaseClient';
@@ -956,6 +956,37 @@ const AssetsManager = ({ assets, fetchData, handleUpload, uploadingId }) => {
   );
 };
 
+const AnalyticsManager = ({ events }) => {
+  const pageViews = events.filter((event) => event.event_type === 'page_view').length;
+  const uniqueVisitors = new Set(events.map((event) => event.visitor_id).filter(Boolean)).size;
+  const interactions = events.filter((event) => event.event_type === 'click').length;
+  const topPages = Object.entries(events.reduce((counts, event) => {
+    if (event.page_path) counts[event.page_path] = (counts[event.page_path] || 0) + 1;
+    return counts;
+  }, {})).sort(([, a], [, b]) => b - a).slice(0, 5);
+
+  return (
+    <div className="space-y-5">
+      <div className="grid gap-4 md:grid-cols-3">
+        <div className="bg-white p-5 rounded-2xl border shadow-sm"><div className="flex items-center justify-between text-slate-400"><span className="text-[10px] font-black uppercase tracking-widest">Unique visitors</span><Users size={17}/></div><p className="mt-3 text-3xl font-black text-slate-900">{uniqueVisitors}</p><p className="mt-1 text-xs text-slate-500">Anonymous visitor IDs only</p></div>
+        <div className="bg-white p-5 rounded-2xl border shadow-sm"><div className="flex items-center justify-between text-slate-400"><span className="text-[10px] font-black uppercase tracking-widest">Page views</span><Eye size={17}/></div><p className="mt-3 text-3xl font-black text-slate-900">{pageViews}</p><p className="mt-1 text-xs text-slate-500">Recorded from the public site</p></div>
+        <div className="bg-white p-5 rounded-2xl border shadow-sm"><div className="flex items-center justify-between text-slate-400"><span className="text-[10px] font-black uppercase tracking-widest">Interactions</span><Activity size={17}/></div><p className="mt-3 text-3xl font-black text-slate-900">{interactions}</p><p className="mt-1 text-xs text-slate-500">Clicks and scroll milestones</p></div>
+      </div>
+      <div className="grid gap-5 lg:grid-cols-[1fr_1.25fr]">
+        <div className="bg-white rounded-2xl border shadow-sm p-5">
+          <h2 className="font-black text-slate-900">Top pages</h2>
+          <div className="mt-4 space-y-3">{topPages.length ? topPages.map(([path, count]) => <div key={path} className="flex items-center justify-between gap-4 text-sm"><span className="truncate text-slate-600">{path}</span><strong className="text-slate-900">{count}</strong></div>) : <p className="text-sm text-slate-500">No anonymous activity has been recorded yet.</p>}</div>
+        </div>
+        <div className="bg-white rounded-2xl border shadow-sm p-5 overflow-hidden">
+          <h2 className="font-black text-slate-900">Recent activity</h2>
+          <div className="mt-4 overflow-x-auto"><table className="w-full min-w-[520px] text-left text-sm"><thead className="text-[10px] uppercase tracking-widest text-slate-400"><tr><th className="pb-3">Time</th><th className="pb-3">Event</th><th className="pb-3">Page</th><th className="pb-3">Label</th></tr></thead><tbody className="divide-y divide-slate-100">{events.slice(0, 12).map((event) => <tr key={event.id}><td className="py-3 text-slate-500">{event.created_at ? new Date(event.created_at).toLocaleString() : '—'}</td><td className="py-3 font-bold text-slate-800">{event.event_type}</td><td className="py-3 text-slate-500">{event.page_path}</td><td className="py-3 text-slate-500">{event.event_label || '—'}</td></tr>)}</tbody></table></div>
+        </div>
+      </div>
+      <p className="text-xs text-slate-400">Analytics are intentionally anonymous. Form values, names, email addresses, phone numbers, payment references, and documents are never written to this table.</p>
+    </div>
+  );
+};
+
 //  MAIN ADMIN DASHBOARD
 const AdminDashboard = () => {
   const navigate = useNavigate();
@@ -963,7 +994,7 @@ const AdminDashboard = () => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [loading, setLoading] = useState(false);
   const [uploadingId, setUploadingId] = useState(null);
-  const [data, setData] = useState({ registrations: [], services: [], news: [], slides: [], assets: [] });
+  const [data, setData] = useState({ registrations: [], services: [], news: [], slides: [], assets: [], analytics: [] });
   const [connectionStatus, setConnectionStatus] = useState('connecting'); // connecting, connected, error
   const [errorMsg, setErrorMsg] = useState('');
   const [authChecked, setAuthChecked] = useState(false);
@@ -1019,6 +1050,13 @@ const AdminDashboard = () => {
         console.error('❌ Registrations error:', err.message);
         throw new Error(`Registrations table error: ${err.message}`);
       }
+
+      // Analytics is optional so a missing table never blocks the operational dashboard.
+      const analyticsResult = await supabase
+        .from('site_events')
+        .select('id, created_at, visitor_id, event_type, event_label, page_path')
+        .order('created_at', { ascending: false })
+        .limit(500);
       
       try {
         console.log('💰 Fetching services...');
@@ -1076,7 +1114,8 @@ const AdminDashboard = () => {
         services: s.data || [], 
         news: n.data || [], 
         slides: sl.data || [], 
-        assets: a.data || [] 
+        assets: a.data || [],
+        analytics: analyticsResult.data || []
       });
       
       setConnectionStatus('connected');
@@ -1155,7 +1194,8 @@ const AdminDashboard = () => {
     { id: 'slides', icon: <Layout size={18}/>, label: 'Slides' },
     { id: 'services', icon: <DollarSign size={18}/>, label: 'Prices' },
     { id: 'news', icon: <Newspaper size={18}/>, label: 'News' },
-    { id: 'assets', icon: <Camera size={18}/>, label: 'Assets' }
+    { id: 'assets', icon: <Camera size={18}/>, label: 'Assets' },
+    { id: 'analytics', icon: <Activity size={18}/>, label: 'Analytics' }
   ];
 
   return (
@@ -1251,6 +1291,7 @@ const AdminDashboard = () => {
           {activeTab === 'news' && <NewsManager news={data.news} fetchData={fetchData} />}
           {activeTab === 'slides' && <SlidesManager slides={data.slides} fetchData={fetchData} handleUpload={handleUpload} uploadingId={uploadingId} />}
           {activeTab === 'assets' && <AssetsManager assets={data.assets} fetchData={fetchData} handleUpload={handleUpload} uploadingId={uploadingId} />}
+          {activeTab === 'analytics' && <AnalyticsManager events={data.analytics} />}
         </div>
       </div>
     </div>

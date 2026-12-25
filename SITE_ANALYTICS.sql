@@ -25,8 +25,9 @@ CREATE POLICY "Visitors can record anonymous analytics"
   ON public.site_events FOR INSERT TO anon, authenticated
   WITH CHECK (true);
 
--- The present dashboard uses the anon Supabase key. This policy exposes only
--- anonymous paths/click labels, never client or payment records.
+DROP POLICY IF EXISTS "Dashboard can read anonymous analytics" ON public.site_events;
+
+-- Only authenticated admins should be able to read the aggregate activity log.
 CREATE POLICY "Dashboard can read anonymous analytics"
-  ON public.site_events FOR SELECT TO anon, authenticated
-  USING (true);
+  ON public.site_events FOR SELECT TO authenticated
+  USING (auth.uid() IS NOT NULL);
