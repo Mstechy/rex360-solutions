@@ -12,16 +12,19 @@ import LoadingScreen from './components/LoadingScreen.jsx';
 
 // 2. HOMEPAGE SECTIONS (Keep static - needed on homepage)
 import HeroSlider from './components/HeroSlider.jsx';
-import AgentIntro from './components/AgentIntro.jsx';
-import ServicesSection from './components/ServicesSection.jsx';
-import HowItWorks from './components/HowItWorks.jsx';
-import ProofOfDelivery from './components/ProofOfDelivery.jsx';
-import WhyChooseUs from './components/WhyChooseUs.jsx';
-import Testimonials from './components/Testimonials.jsx';
-import NewsSection from './components/NewsSection.jsx';
-import FAQ from './components/FAQ.jsx';
-import LegitimacyHub from './components/LegitimacyHub.jsx';
-import NigeriaSymbol from './components/NigeriaSymbol.jsx';
+
+// The hero is part of the critical path. The longer homepage sections are
+// split so the first paint is not held hostage by the full landing page.
+const AgentIntro = lazy(() => import('./components/AgentIntro.jsx'));
+const ServicesSection = lazy(() => import('./components/ServicesSection.jsx'));
+const HowItWorks = lazy(() => import('./components/HowItWorks.jsx'));
+const ProofOfDelivery = lazy(() => import('./components/ProofOfDelivery.jsx'));
+const WhyChooseUs = lazy(() => import('./components/WhyChooseUs.jsx'));
+const Testimonials = lazy(() => import('./components/Testimonials.jsx'));
+const NewsSection = lazy(() => import('./components/NewsSection.jsx'));
+const FAQ = lazy(() => import('./components/FAQ.jsx'));
+const LegitimacyHub = lazy(() => import('./components/LegitimacyHub.jsx'));
+const NigeriaSymbol = lazy(() => import('./components/NigeriaSymbol.jsx'));
 
 // 3. PAGES (Lazy load - only load when needed)
 const Registration = lazy(() => import('./pages/Registration.jsx'));
@@ -33,8 +36,8 @@ const AdminLogin = lazy(() => import('./pages/AdminLogin.jsx'));
 const AdminDashboard = lazy(() => import('./pages/AdminDashboard.jsx'));
 
 // 4. RESPONSIVE HOOKS
-import { useIsMobile, useIsDesktop, premiumEasings, pageTransitionVariants } from './hooks/useResponsiveMotion.js';
-import { trackSiteEvent } from './analytics.js';
+import { useIsMobile, premiumEasings, pageTransitionVariants } from './hooks/useResponsiveMotion.js';
+import { initScrollTracking, trackSessionStart, trackSiteEvent } from './analytics.js';
 
 // Loading fallback component
 const PageLoader = () => (
@@ -43,11 +46,18 @@ const PageLoader = () => (
   </div>
 );
 
+const SectionLoader = ({ className = 'min-h-[220px]' }) => (
+  <div className={`section-loader ${className}`} aria-hidden="true">
+    <div className="section-loader__line w-32" />
+    <div className="section-loader__line w-3/4" />
+    <div className="section-loader__line w-1/2" />
+  </div>
+);
+
 function AppContent() {
   const location = useLocation();
   const isAdminDashboard = location.pathname === '/admin/dashboard';
   const isMobile = useIsMobile();
-  const isDesktop = useIsDesktop();
 
   // Update meta tags for homepage
   useEffect(() => {
@@ -83,19 +93,34 @@ function AppContent() {
   }, [location.pathname]);
 
   useEffect(() => {
-    trackSiteEvent('page_view', location.pathname);
+    if (isAdminDashboard) return undefined;
+    void trackSiteEvent('page_view', location.pathname, { event_name: 'page_view' });
   }, [location.pathname]);
 
   useEffect(() => {
+    if (isAdminDashboard) return undefined;
+    trackSessionStart();
+
     const trackClick = (event) => {
       const target = event.target.closest('a, button');
       if (!target || target.closest('[data-no-analytics]')) return;
-      const label = target.getAttribute('aria-label') || target.textContent?.trim() || target.href || 'Unlabelled action';
-      trackSiteEvent('click', label);
+      const label = target.dataset.analyticsLabel
+        || target.getAttribute('aria-label')
+        || target.textContent?.trim()
+        || target.href
+        || 'Unlabelled action';
+      void trackSiteEvent('click', label, {
+        event_name: 'click',
+        link_url: target.href || undefined,
+      });
     };
     document.addEventListener('click', trackClick);
-    return () => document.removeEventListener('click', trackClick);
-  }, []);
+    const stopScrollTracking = initScrollTracking();
+    return () => {
+      document.removeEventListener('click', trackClick);
+      stopScrollTracking();
+    };
+  }, [isAdminDashboard]);
 
   // Responsive animation settings (auto-scroll disabled)
   const getAnimationSettings = (mobileDuration = 0.4, desktopDuration = 0.6, mobileDelay = 0.05, desktopDelay = 0.1) => ({
@@ -120,7 +145,7 @@ function AppContent() {
       <main 
         id="main-content" 
         tabIndex="-1" 
-        className={`flex-grow ${!isAdminDashboard ? 'pt-[85px] md:pt-[90px]' : ''}`}
+        className={`flex-grow ${!isAdminDashboard ? 'pt-[108px] md:pt-[112px]' : ''}`}
         role="main"
         aria-label="Main content"
       >
@@ -146,87 +171,18 @@ function AppContent() {
                     >
                       <HeroSlider />
                     </motion.div>
-                    <motion.div
-                      id="agent-intro"
-                      initial={{ opacity: 0, x: -getOffset() }}
-                      animate={{ opacity: 1, x: 0 }}
-                      transition={{ ...getAnimationSettings(0.4, 0.8, 0.05, 0.1) }}
-                    >
-                      <AgentIntro />
-                    </motion.div>
-                    <motion.div
-                      id="services-section"
-                      initial={{ opacity: 0, y: isMobile ? 20 : 30 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      transition={{ ...getAnimationSettings(0.4, 0.8, 0.1, 0.2) }}
-                    >
-                      <ServicesSection />
-                    </motion.div>
-                    <motion.div
-                      id="how-it-works"
-                      initial={{ opacity: 0, y: isMobile ? 20 : 30 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      transition={{ ...getAnimationSettings(0.4, 0.8, 0.15, 0.25) }}
-                    >
-                      <HowItWorks />
-                    </motion.div>
-                    <motion.div
-                      id="proof-of-delivery"
-                      initial={{ opacity: 0, y: isMobile ? 20 : 30 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      transition={{ ...getAnimationSettings(0.4, 0.8, 0.2, 0.3) }}
-                    >
-                      <ProofOfDelivery />
-                    </motion.div>
-                    <motion.div
-                      id="why-choose-us"
-                      initial={{ opacity: 0, y: isMobile ? 20 : 30 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      transition={{ ...getAnimationSettings(0.4, 0.8, 0.25, 0.35) }}
-                    >
-                      <WhyChooseUs />
-                    </motion.div>
-                    <motion.div
-                      id="testimonials"
-                      initial={{ opacity: 0, y: isMobile ? 20 : 30 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      transition={{ ...getAnimationSettings(0.4, 0.8, 0.2, 0.3) }}
-                    >
-                      <Testimonials />
-                    </motion.div>
-                    <motion.div
-                      id="news-section"
-                      initial={{ opacity: 0, x: getOffset() }}
-                      animate={{ opacity: 1, x: 0 }}
-                      transition={{ ...getAnimationSettings(0.4, 0.8, 0.2, 0.3) }}
-                    >
-                      <NewsSection />
-                    </motion.div>
-                    <motion.div
-                      id="faq"
-                      initial={{ opacity: 0, y: isMobile ? 20 : 30 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      transition={{ ...getAnimationSettings(0.4, 0.8, 0.25, 0.4) }}
-                    >
-                      <FAQ />
-                    </motion.div>
-                    <motion.div
-                      id="legitimacy-hub"
-                      initial={{ opacity: 0, y: isMobile ? 20 : 30 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      transition={{ ...getAnimationSettings(0.4, 0.8, 0.3, 0.45) }}
-                    >
-                      <LegitimacyHub />
-                    </motion.div>
-                    <motion.div
-                      initial={{ opacity: 0, scale: isMobile ? 0.95 : 0.9 }}
-                      animate={{ opacity: 1, scale: 1 }}
-                      transition={{ ...getAnimationSettings(0.4, 0.8, 0.35, 0.5) }}
-                    >
-                      <div className="w-full flex justify-center items-center py-16 bg-white">
-                         <NigeriaSymbol />
-                      </div>
-                    </motion.div>
+                    <Suspense fallback={<SectionLoader className="min-h-[360px]" />}><AgentIntro /></Suspense>
+                    <Suspense fallback={<SectionLoader className="min-h-[520px]" />}><ServicesSection /></Suspense>
+                    <Suspense fallback={<SectionLoader className="min-h-[420px]" />}><HowItWorks /></Suspense>
+                    <Suspense fallback={<SectionLoader className="min-h-[560px]" />}><ProofOfDelivery /></Suspense>
+                    <Suspense fallback={<SectionLoader className="min-h-[460px]" />}><WhyChooseUs /></Suspense>
+                    <Suspense fallback={<SectionLoader className="min-h-[360px]" />}><Testimonials /></Suspense>
+                    <Suspense fallback={<SectionLoader className="min-h-[300px]" />}><NewsSection /></Suspense>
+                    <Suspense fallback={<SectionLoader className="min-h-[420px]" />}><FAQ /></Suspense>
+                    <Suspense fallback={<SectionLoader className="min-h-[500px]" />}><LegitimacyHub /></Suspense>
+                    <Suspense fallback={<SectionLoader className="min-h-[180px]" />}>
+                      <div className="w-full flex justify-center items-center py-16 bg-white"><NigeriaSymbol /></div>
+                    </Suspense>
                   </div>
                 </motion.div>
               } />
@@ -331,7 +287,6 @@ function AppContent() {
 function App() {
   return (
     <Router>
-      <SkipLink />
       <ScrollToTop />
       <AppContent />
     </Router>
