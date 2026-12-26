@@ -9,6 +9,7 @@ import ScrollToTop from './components/ScrollToTop.jsx';
 import FloatingContact from './components/FloatingContact.jsx';
 import SkipLink from './components/SkipLink.jsx';
 import LoadingScreen from './components/LoadingScreen.jsx';
+import RouteSEO from './components/RouteSEO.jsx';
 
 // 2. HOMEPAGE SECTIONS (Keep static - needed on homepage)
 import HeroSlider from './components/HeroSlider.jsx';
@@ -67,7 +68,7 @@ function AppContent() {
           "@type": "LocalBusiness",
           "name": "REX360 Solutions",
           "description": "Accredited CAC Agent — Business Registration Nigeria",
-          "url": "https://rex360solutions.com",
+          "url": "https://www.rex360solutions.com",
           "telephone": "+2349048349548",
           "email": "info@rex360solutions.com",
           "address": {
@@ -77,7 +78,7 @@ function AppContent() {
           },
           "openingHours": "Mo-Su 08:00-20:00",
           "priceRange": "₦₦",
-          "image": "https://rex360solutions.com/logo.png"
+          "image": "https://www.rex360solutions.com/logo.png"
         });
       }
     }
@@ -89,9 +90,14 @@ function AppContent() {
 
   useEffect(() => {
     const trackClick = (event) => {
-      const target = event.target.closest('a, button');
+      if (!(event.target instanceof Element) || window.location.pathname.startsWith('/admin')) return;
+      const target = event.target.closest('a, button, [role="button"], [data-track-click]');
       if (!target || target.closest('[data-no-analytics]')) return;
-      const label = target.getAttribute('aria-label') || target.textContent?.trim() || target.href || 'Unlabelled action';
+      const label = target.getAttribute('data-track-label')
+        || target.getAttribute('aria-label')
+        || target.textContent?.replace(/\s+/g, ' ').trim()
+        || target.getAttribute('href')
+        || 'Unlabelled action';
       trackSiteEvent('click', label);
     };
     document.addEventListener('click', trackClick);
@@ -115,6 +121,7 @@ function AppContent() {
 
   return (
     <div className="flex flex-col min-h-screen bg-white relative" lang="en">
+      <RouteSEO pathname={location.pathname} />
       {!isAdminDashboard && <SkipLink />}
       {!isAdminDashboard && <Navbar />}
 
