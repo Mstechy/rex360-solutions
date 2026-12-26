@@ -154,7 +154,7 @@ const HowItWorks = () => {
 
         {/* Success Stats */}
         <motion.div
-          className="mt-16 md:mt-20 grid grid-cols-3 gap-4 md:gap-8"
+          className="mt-16 flex justify-center md:mt-20"
           initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
@@ -163,14 +163,6 @@ const HowItWorks = () => {
           <div className="text-center">
             <p className="text-3xl md:text-4xl font-black text-cac-green">500+</p>
             <p className="text-gray-600 text-sm md:text-base font-medium mt-2">Companies Registered</p>
-          </div>
-          <div className="text-center border-l border-r border-gray-200">
-            <p className="text-3xl md:text-4xl font-black text-cac-blue">24-48hrs</p>
-            <p className="text-gray-600 text-sm md:text-base font-medium mt-2">Average Processing</p>
-          </div>
-          <div className="text-center">
-            <p className="text-3xl md:text-4xl font-black text-amber-500">98%</p>
-            <p className="text-gray-600 text-sm md:text-base font-medium mt-2">Success Rate</p>
           </div>
         </motion.div>
       </div>
