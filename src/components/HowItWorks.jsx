@@ -1,10 +1,10 @@
 import { ArrowRight, ClipboardList, FileCheck2, Send, CircleCheck } from 'lucide-react';
 
 const steps = [
-  { icon: ClipboardList, title: 'Tell us what you need', description: 'Choose the service and share the essentials about your business.' },
-  { icon: FileCheck2, title: 'We check the brief', description: 'The team reviews the requirements so avoidable gaps are caught early.' },
-  { icon: Send, title: 'The filing moves', description: 'Your request is prepared and handled through the appropriate official channel.' },
-  { icon: CircleCheck, title: 'You receive the record', description: 'We share the outcome and explain the next useful action.' }
+  { icon: ClipboardList, title: 'Choose the filing', description: 'Select the CAC service that matches your next business step.' },
+  { icon: FileCheck2, title: 'Share the essentials', description: 'Send the required details once, with clear guidance at every field.' },
+  { icon: Send, title: 'We handle submission', description: 'Your brief is checked, prepared, and moved through the right channel.' },
+  { icon: CircleCheck, title: 'Receive the outcome', description: 'Get a clear update, the official record, and the next useful action.' }
 ];
 
 const HowItWorks = () => (
