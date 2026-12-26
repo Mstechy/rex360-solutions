@@ -1,39 +1,40 @@
 import React from 'react';
 import { motion } from 'framer-motion';
-import { CheckCircle, FileText, CreditCard, Award, ArrowRight } from 'lucide-react';
-import { useIsMobile, scrollAnimationVariants } from '../hooks/useResponsiveMotion';
+import { Briefcase, ClipboardCheck, WalletCards, BadgeCheck, ArrowRight } from 'lucide-react';
 
 const HowItWorks = () => {
-  const isMobile = useIsMobile();
-
   const steps = [
     {
       id: 1,
+      number: '01',
+      kicker: 'Choose',
       title: "Choose Your Service",
       description: "Select the registration type you need - Business Name, Company, NGO, Trademark, or any other CAC service.",
-      icon: FileText,
-      color: "from-blue-500 to-blue-600"
+      icon: Briefcase,
     },
     {
       id: 2,
+      number: '02',
+      kicker: 'Details',
       title: "Provide Information",
       description: "Fill in your business details securely. Our form guides you through every required field with clear instructions.",
-      icon: CheckCircle,
-      color: "from-green-500 to-green-600"
+      icon: ClipboardCheck,
     },
     {
       id: 3,
+      number: '03',
+      kicker: 'Payment',
       title: "Complete Payment",
       description: "Make a secure payment using your preferred method. We accept all major payment channels for your convenience.",
-      icon: CreditCard,
-      color: "from-purple-500 to-purple-600"
+      icon: WalletCards,
     },
     {
       id: 4,
+      number: '04',
+      kicker: 'Delivery',
       title: "Receive Certificate",
       description: "Get your CAC certificate delivered directly. Processing typically takes 24-48 hours for business names.",
-      icon: Award,
-      color: "from-amber-500 to-amber-600"
+      icon: BadgeCheck,
     }
   ];
 
@@ -61,110 +62,71 @@ const HowItWorks = () => {
   };
 
   return (
-    <section className="py-16 md:py-24 bg-gradient-to-b from-gray-50 to-white overflow-hidden">
+    <section className="relative overflow-hidden bg-slate-50 py-16 md:py-24">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Section Header */}
         <motion.div
-          className="text-center mb-16 md:mb-20"
+          className="mb-12 text-center md:mb-16"
           initial={{ opacity: 0, y: 30 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
           transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
         >
-          <h2 className="text-4xl md:text-5xl font-black text-gray-900 mb-4 tracking-tight">
+          <p className="mb-3 text-[11px] font-bold uppercase tracking-[0.28em] text-cac-green">
+            The REX360 process
+          </p>
+          <h2 className="mb-4 text-3xl font-black tracking-tight text-slate-950 md:text-5xl">
             How It Works
           </h2>
-          <p className="text-gray-600 text-lg md:text-xl max-w-2xl mx-auto font-medium">
+          <p className="mx-auto max-w-2xl text-base font-medium leading-relaxed text-slate-600 md:text-lg">
             Simple, transparent, and hassle-free. Register your business in just 4 easy steps.
           </p>
-          <div className="w-16 md:w-20 h-1 bg-gradient-to-r from-cac-blue to-cac-green mx-auto mt-6"></div>
+          <div className="mx-auto mt-6 h-px w-16 bg-cac-green"></div>
         </motion.div>
 
         {/* Steps Container */}
-        <motion.div
-          className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 md:gap-4 lg:gap-2"
-          variants={containerVariants}
-          initial="hidden"
-          whileInView="visible"
-          viewport={{ once: true, margin: "-100px" }}
-        >
-          {steps.map((step, index) => {
+        <div className="relative">
+          <div className="absolute left-[12.5%] right-[12.5%] top-8 hidden h-px bg-slate-200 lg:block" aria-hidden="true" />
+          <motion.div
+            className="grid grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-4 lg:gap-6"
+            variants={containerVariants}
+            initial="hidden"
+            whileInView="visible"
+            viewport={{ once: true, margin: "-100px" }}
+          >
+          {steps.map((step) => {
             const Icon = step.icon;
             return (
-              <motion.div key={step.id} variants={itemVariants} className="relative">
-                {/* Step Card */}
-                <div className="h-full flex flex-col">
-                  <div className="relative mb-6">
-                    {/* Gradient Circle Background */}
-                    <motion.div
-                      className={`w-20 h-20 mx-auto rounded-full bg-gradient-to-br ${step.color} shadow-lg flex items-center justify-center transform`}
-                      whileHover={{ scale: 1.1, boxShadow: "0 20px 35px rgba(0,0,0,0.2)" }}
-                      whileTap={{ scale: 0.95 }}
-                      transition={{ duration: 0.3 }}
-                    >
-                      <Icon className="w-10 h-10 text-white" />
-                    </motion.div>
+              <motion.article key={step.id} variants={itemVariants} className="relative flex gap-4 lg:flex-col lg:items-center lg:text-center">
+                <motion.div
+                  className="relative z-10 flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl border border-slate-200 bg-white text-cac-blue shadow-[0_8px_24px_rgba(15,23,42,0.06)]"
+                  whileHover={{ y: -4, borderColor: '#059669', color: '#059669' }}
+                  whileTap={{ scale: 0.96 }}
+                  transition={{ duration: 0.25 }}
+                  aria-hidden="true"
+                >
+                  <Icon className="h-7 w-7" strokeWidth={1.7} />
+                  <span className="absolute -right-2 -top-2 flex h-7 min-w-7 items-center justify-center rounded-full bg-cac-blue px-1.5 text-[10px] font-bold tracking-wide text-white shadow-sm">
+                    {step.number}
+                  </span>
+                </motion.div>
 
-                    {/* Step Number Badge */}
-                    <div className="absolute -top-2 -right-2 w-8 h-8 bg-gradient-to-r from-cac-blue to-cac-green rounded-full flex items-center justify-center shadow-lg">
-                      <span className="text-white font-black text-sm">{step.id}</span>
-                    </div>
-                  </div>
-
-                  {/* Step Content */}
-                  <div className="flex-1 text-center pb-6">
-                    <h3 className="text-xl md:text-lg font-black text-gray-900 mb-3 leading-tight">
-                      {step.title}
-                    </h3>
-                    <p className="text-gray-600 text-sm md:text-base leading-relaxed font-medium">
-                      {step.description}
-                    </p>
-                  </div>
-
-                  {/* Arrow Connector - Desktop Only */}
-                  {index < steps.length - 1 && !isMobile && (
-                    <motion.div
-                      className="hidden lg:flex absolute top-1/4 -right-2 items-center justify-center"
-                      initial={{ opacity: 0, x: -10 }}
-                      whileInView={{ opacity: 1, x: 0 }}
-                      viewport={{ once: true }}
-                      transition={{ delay: 0.3 + index * 0.1, duration: 0.5 }}
-                    >
-                      <div className="flex items-center gap-1">
-                        <motion.div
-                          animate={{ x: [0, 8, 0] }}
-                          transition={{ duration: 2, repeat: Infinity }}
-                          className="bg-gradient-to-r from-cac-blue to-cac-green p-2 rounded-full shadow-lg"
-                        >
-                          <ArrowRight className="w-5 h-5 text-white" />
-                        </motion.div>
-                      </div>
-                    </motion.div>
-                  )}
-
-                  {/* Arrow Connector - Mobile */}
-                  {index < steps.length - 1 && isMobile && (
-                    <motion.div
-                      className="flex lg:hidden justify-center mt-6"
-                      initial={{ opacity: 0, y: -10 }}
-                      whileInView={{ opacity: 1, y: 0 }}
-                      viewport={{ once: true }}
-                      transition={{ delay: 0.3 + index * 0.1, duration: 0.5 }}
-                    >
-                      <motion.div
-                        animate={{ y: [0, 6, 0] }}
-                        transition={{ duration: 2, repeat: Infinity }}
-                        className="bg-gradient-to-r from-cac-blue to-cac-green p-2 rounded-full shadow-lg"
-                      >
-                        <ArrowRight className="w-5 h-5 text-white transform rotate-90" />
-                      </motion.div>
-                    </motion.div>
-                  )}
+                <div className="pt-1 lg:pt-5">
+                  <p className="mb-2 text-[10px] font-bold uppercase tracking-[0.24em] text-cac-green">
+                    {step.kicker}
+                  </p>
+                  <h3 className="mb-3 text-lg font-black leading-tight text-slate-950 md:text-xl">
+                    {step.title}
+                  </h3>
+                  <p className="text-sm font-medium leading-relaxed text-slate-600 md:text-base">
+                    {step.description}
+                  </p>
                 </div>
-              </motion.div>
+              </motion.article>
             );
           })}
-        </motion.div>
+          </motion.div>
+        </div>
 
         {/* Call to Action */}
         <motion.div
