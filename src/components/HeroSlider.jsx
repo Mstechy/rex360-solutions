@@ -54,12 +54,12 @@ const HeroSlider = () => {
 
   return (
     <section 
-      className="w-full bg-white py-2 md:py-4 px-4 md:px-12 lg:px-24"
+      className="w-full bg-white py-3 md:py-4 px-4 md:px-12 lg:px-24"
       aria-label="Hero slider showcasing REX360 Solutions services"
       role="banner"
     >
       {/* 1. THE CONTAINER: Improved responsive height and sizing */}
-      <div className="max-w-[1100px] mx-auto relative overflow-hidden rounded-[24px] md:rounded-[40px] shadow-2xl h-[60vh] md:h-[70vh] lg:h-[100vh] min-h-[400px] sm:min-h-[500px] md:min-h-[600px] w-full bg-slate-800">
+      <div className="max-w-[1100px] mx-auto relative overflow-hidden rounded-[24px] md:rounded-[40px] shadow-2xl h-[min(540px,calc(100svh-120px))] sm:h-[min(560px,calc(100svh-120px))] md:h-[min(620px,calc(100svh-120px))] lg:h-[min(680px,calc(100svh-120px))] min-h-[440px] sm:min-h-[480px] md:min-h-[520px] lg:min-h-[560px] w-full bg-slate-800">
 
         {/* Fallback background when no slides are available */}
         {slides.length === 0 && (

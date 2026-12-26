@@ -121,7 +121,7 @@ function AppContent() {
       <main 
         id="main-content" 
         tabIndex="-1" 
-        className={`flex-grow ${!isAdminDashboard ? 'pt-[85px] md:pt-[90px]' : ''}`}
+        className={`flex-grow ${!isAdminDashboard ? 'pt-[96px]' : ''}`}
         role="main"
         aria-label="Main content"
       >
