@@ -102,7 +102,7 @@ const HeroSlider = () => {
                 alt={activeSlide.title || 'REX360 Solutions service'}
                 width="900"
                 height="1100"
-                fetchPriority="high"
+                fetchpriority="high"
                 decoding="async"
                 onError={(event) => { event.currentTarget.style.display = 'none'; }}
               />
