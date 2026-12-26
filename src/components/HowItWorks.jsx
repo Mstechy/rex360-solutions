@@ -152,19 +152,6 @@ const HowItWorks = () => {
           </motion.a>
         </motion.div>
 
-        {/* Success Stats */}
-        <motion.div
-          className="mt-16 flex justify-center md:mt-20"
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.6, delay: 0.6, ease: [0.22, 1, 0.36, 1] }}
-        >
-          <div className="text-center">
-            <p className="text-3xl md:text-4xl font-black text-cac-green">500+</p>
-            <p className="text-gray-600 text-sm md:text-base font-medium mt-2">Companies Registered</p>
-          </div>
-        </motion.div>
       </div>
     </section>
   );

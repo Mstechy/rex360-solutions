@@ -200,10 +200,6 @@ const HeroSlider = () => {
                   <div className="w-2 h-2 bg-green-400 rounded-full animate-pulse"></div>
                   <span className="text-[10px] sm:text-xs font-bold uppercase tracking-widest whitespace-nowrap">Fast Processing</span>
                 </div>
-                <div className="flex items-center gap-1 sm:gap-2">
-                  <div className="w-2 h-2 bg-green-400 rounded-full animate-pulse"></div>
-                  <span className="text-[10px] sm:text-xs font-bold uppercase tracking-widest whitespace-nowrap">98% Success Rate</span>
-                </div>
               </div>
             </div>
           </motion.div>

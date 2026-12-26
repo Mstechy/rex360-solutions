@@ -170,21 +170,9 @@ const LegitimacyHub = () => {
               </div>
               <div className="text-center">
                 <p className="text-3xl md:text-4xl font-black text-white">
-                  <AnimatedCounter target={500} suffix="+" duration={2000} />
-                </p>
-                <p className="text-blue-200 text-sm">Companies Registered</p>
-              </div>
-              <div className="text-center">
-                <p className="text-3xl md:text-4xl font-black text-white">
                   <AnimatedCounter target={200} suffix="+" duration={1500} />
                 </p>
                 <p className="text-blue-200 text-sm">NGOs Registered</p>
-              </div>
-              <div className="text-center">
-                <p className="text-3xl md:text-4xl font-black text-white">
-                  <AnimatedCounter target={7} suffix="+" duration={1000} />
-                </p>
-                <p className="text-blue-200 text-sm">Years Experience</p>
               </div>
             </div>
           </motion.div>

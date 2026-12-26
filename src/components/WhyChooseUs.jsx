@@ -1,12 +1,7 @@
 import { motion } from 'framer-motion';
-import { CheckCircle, Award, Clock, Users, Headphones, Shield } from "lucide-react";
+import { Award, Clock, Headphones, Shield } from "lucide-react";
 
 const reasons = [
-  {
-    icon: CheckCircle,
-    title: "98% Success Rate",
-    description: "We guarantee successful registration of your business with CAC or your money back.",
-  },
   {
     icon: Clock,
     title: "Fast Processing",
@@ -20,17 +15,12 @@ const reasons = [
   {
     icon: Award,
     title: "Experienced Team",
-    description: "Over 7 years of experience helping thousands of businesses register successfully.",
+    description: "Our team helps you prepare accurate documents and move your registration forward.",
   },
   {
     icon: Headphones,
     title: "24/7 Support",
     description: "Our dedicated support team is always available to assist you through the process.",
-  },
-  {
-    icon: Users,
-    title: "Trusted by 5000+",
-    description: "Join thousands of satisfied clients who have trusted us with their business registration.",
   },
 ];
 
@@ -59,32 +49,6 @@ export function WhyChooseUs() {
               correctly, legally, and as quickly as possible.
             </p>
 
-            {/* Stats */}
-            <motion.div 
-              className="grid grid-cols-3 gap-6"
-              initial={{ opacity: 0, y: 30 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.6, delay: 0.4, ease: "easeOut" }}
-            >
-              {[
-                { number: "5000+", label: "Clients Served" },
-                { number: "7+", label: "Years Experience" },
-                { number: "98%", label: "Success Rate" },
-              ].map((stat, index) => (
-                <motion.div 
-                  key={index} 
-                  className="text-center"
-                  whileHover={{ scale: 1.05 }}
-                  transition={{ duration: 0.2 }}
-                >
-                  <div className="text-2xl md:text-3xl font-bold text-blue-600 mb-1">
-                    {stat.number}
-                  </div>
-                  <div className="text-sm text-gray-600">{stat.label}</div>
-                </motion.div>
-              ))}
-            </motion.div>
           </motion.div>
 
           {/* Reasons Grid */}
