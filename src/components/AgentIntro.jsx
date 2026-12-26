@@ -71,10 +71,10 @@ const AgentIntro = () => {
           </a>
         </div>
 
-        <div className="relative mx-auto w-full max-w-md">
+        <div className="relative mx-auto flex w-full max-w-md flex-col items-center">
           <div className="absolute -right-6 -top-6 h-32 w-32 rounded-full bg-emerald-100/80 blur-2xl" aria-hidden="true" />
-          <div className="relative rounded-[2rem] bg-cac-blue p-3 shadow-[0_24px_70px_rgba(15,23,42,0.18)]">
-            <div className="relative aspect-[4/5] overflow-hidden rounded-[1.5rem] bg-slate-100">
+          <div className="relative rounded-full bg-white p-3 shadow-[0_24px_70px_rgba(15,23,42,0.18)] ring-1 ring-slate-200">
+            <div className="relative h-72 w-72 overflow-hidden rounded-full bg-slate-100 sm:h-80 sm:w-80 md:h-[22rem] md:w-[22rem]">
               {agentImage ? (
                 <img
                   src={agentImage}
@@ -82,7 +82,7 @@ const AgentIntro = () => {
                   className="h-full w-full object-cover object-center"
                   loading="lazy"
                   width="640"
-                  height="800"
+                  height="640"
                   decoding="async"
                 />
               ) : (
@@ -90,12 +90,11 @@ const AgentIntro = () => {
                   <span className="text-6xl font-black tracking-[-0.08em] text-cac-blue/25">DYB</span>
                 </div>
               )}
-
-              <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-slate-950/80 via-slate-950/30 to-transparent px-5 pb-5 pt-16 text-white">
-                <p className="text-xs font-bold uppercase tracking-[0.2em] text-emerald-200">REX360 Solutions</p>
-                <p className="mt-1 text-lg font-bold">Doris Yuenva Benson</p>
-              </div>
             </div>
+          </div>
+          <div className="mt-6 text-center">
+            <p className="text-lg font-bold text-slate-950">Doris Yuenva Benson</p>
+            <p className="mt-1 text-sm font-semibold text-cac-green">CAC Accredited Agent · REX360 Solutions</p>
           </div>
         </div>
       </div>
