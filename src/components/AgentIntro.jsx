@@ -1,95 +1,101 @@
 import React, { useEffect, useState } from 'react';
+import { ArrowUpRight, BadgeCheck } from 'lucide-react';
+import { supabase } from '../SupabaseClient';
 
-import { supabase } from '../SupabaseClient'; // Connect to Admin Data
+const WHATSAPP_URL =
+  'https://wa.me/2349048349548?text=Hello%20Doris%2C%20I%20would%20like%20guidance%20with%20my%20CAC%20registration.';
 
 const AgentIntro = () => {
-  // 1. State starts empty so no static/checkerboard image shows by default
   const [agentImage, setAgentImage] = useState('');
-  const [imageLoaded, setImageLoaded] = useState(false);
-
-  // 2. Fetch the "Real" photo from Supabase and preload it
 
   useEffect(() => {
+    let isMounted = true;
+
     const fetchAgentPhoto = async () => {
-      console.log('🔍 Fetching agent photo from Supabase...');
-      
       const { data, error } = await supabase
         .from('site_assets')
         .select('image_url')
-        .eq('key', 'agent_photo') // We look for the key we set in Admin
+        .eq('key', 'agent_photo')
         .single();
 
-      console.log('📥 Supabase response:', { data, error });
-
       if (error) {
-        console.error('❌ Error fetching agent photo:', error);
+        console.warn('Agent photo unavailable:', error.message);
         return;
       }
 
-      if (data && data.image_url) {
-        console.log('✅ Image URL fetched:', data.image_url);
-        // Set the image URL directly - no preload needed
+      if (isMounted && data?.image_url) {
         setAgentImage(data.image_url);
-        setImageLoaded(true);
-      } else {
-        console.log('⚠️ No image_url in data');
       }
     };
 
     fetchAgentPhoto();
+
+    return () => {
+      isMounted = false;
+    };
   }, []);
 
   return (
-    <section id="about-doris" className="py-24 px-8 bg-white overflow-hidden scroll-mt-24">
-      <div className="max-w-7xl mx-auto grid md:grid-cols-2 gap-16 items-center">
-        
-        {/* Left Side: Professional Description - EXACTLY AS YOU WROTE IT */}
-        <div className="space-y-8 animate-fadeIn">
-          <div className="inline-block px-5 py-2 bg-green-50 border-l-8 border-cac-green text-cac-green font-black text-xs tracking-[0.2em] uppercase rounded-r-lg shadow-sm">
+    <section id="about-doris" className="scroll-mt-24 overflow-hidden bg-slate-50 px-4 py-20 sm:px-6 md:py-28 lg:px-8">
+      <div className="mx-auto grid max-w-7xl items-center gap-14 lg:grid-cols-[1.05fr_0.95fr] lg:gap-20">
+        <div className="max-w-2xl">
+          <div className="mb-6 inline-flex items-center gap-2 rounded-full border border-emerald-200 bg-white px-3 py-1.5 text-[11px] font-bold uppercase tracking-[0.2em] text-cac-green shadow-sm">
+            <BadgeCheck className="h-4 w-4" strokeWidth={1.8} aria-hidden="true" />
             CAC Accredited Agent
           </div>
-          <h2 className="text-5xl md:text-6xl font-black text-cac-blue leading-[1.1] tracking-tighter">
-            Smart Doris Yuenva <br />
+
+          <h2 className="text-4xl font-black leading-[1.05] tracking-[-0.04em] text-slate-950 sm:text-5xl md:text-6xl">
+            Smart Doris Yuenva{' '}
             <span className="text-cac-green">Benson</span>
           </h2>
-          <p className="text-xl text-slate-600 leading-relaxed font-medium">
-            With years of experience in corporate law and business consultancy, Doris provides 
-            expert guidance for entrepreneurs navigating the CAC registration process. Her 
-            dedication ensures that your business documentation is well-structured, compliant, 
-            and processed with maximum speed.
+
+          <p className="mt-7 max-w-xl text-lg font-medium leading-relaxed text-slate-600 md:text-xl">
+            Doris helps entrepreneurs prepare accurate CAC applications, organize supporting documents,
+            and move each filing forward with clear, practical guidance.
           </p>
-          <div className="flex items-center space-x-6 pt-6">
-            <div className="h-2 w-24 bg-cac-green rounded-full"></div>
-            <span className="text-cac-blue font-black italic uppercase tracking-widest text-sm">
-                Professionalism • Speed • Integrity
-            </span>
+
+          <div className="mt-8 flex flex-wrap items-center gap-x-8 gap-y-3 border-y border-slate-200 py-5 text-sm font-semibold text-slate-700">
+            <span>Business registration</span>
+            <span className="hidden h-1 w-1 rounded-full bg-cac-green sm:block" aria-hidden="true" />
+            <span>Corporate documentation</span>
           </div>
+
+          <a
+            href={WHATSAPP_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="mt-8 inline-flex items-center gap-2 rounded-xl bg-cac-blue px-5 py-3 text-sm font-bold text-white shadow-lg shadow-blue-950/10 transition-colors hover:bg-slate-950 focus:outline-none focus:ring-2 focus:ring-cac-green focus:ring-offset-2"
+          >
+            Speak with Doris
+            <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+          </a>
         </div>
 
-        {/* Right Side: Dynamic Image ONLY */}
-        <div className="relative flex flex-col items-center">
-          <div className="relative w-64 h-64 md:w-80 md:h-80 rounded-full flex items-center justify-center p-3 blinking-border shadow-[0_20px_50px_rgba(0,0,0,0.1)]">
-
-            <div className="w-full h-full rounded-full bg-white overflow-hidden border-6 border-white shadow-inner flex items-center justify-center">
-              {/* Only show the image if it exists in your database */}
-              {agentImage && (
+        <div className="relative mx-auto w-full max-w-md">
+          <div className="absolute -right-6 -top-6 h-32 w-32 rounded-full bg-emerald-100/80 blur-2xl" aria-hidden="true" />
+          <div className="relative rounded-[2rem] bg-cac-blue p-3 shadow-[0_24px_70px_rgba(15,23,42,0.18)]">
+            <div className="relative aspect-[4/5] overflow-hidden rounded-[1.5rem] bg-slate-100">
+              {agentImage ? (
                 <img
                   src={agentImage}
-                  alt="Doris Yuenva Benson"
-                  className="w-full h-full object-cover transform transition-transform duration-1000 hover:scale-110 grayscale-0 hover:grayscale-0"
+                  alt="Doris Yuenva Benson, CAC accredited agent"
+                  className="h-full w-full object-cover object-center"
+                  loading="lazy"
+                  width="640"
+                  height="800"
+                  decoding="async"
                 />
+              ) : (
+                <div className="flex h-full items-center justify-center bg-gradient-to-br from-slate-100 to-slate-200" aria-label="Doris Yuenva Benson profile image placeholder">
+                  <span className="text-6xl font-black tracking-[-0.08em] text-cac-blue/25">DYB</span>
+                </div>
               )}
-            </div>
 
-            <div className="absolute -bottom-3 -right-1 md:-bottom-4 md:right-6 bg-cac-blue text-white px-6 py-2 md:px-8 md:py-3 rounded-full shadow-2xl font-black text-xs md:text-sm animate-bounce tracking-[0.2em] md:tracking-[0.3em] border-2 border-white uppercase">
-              VERIFIED
+              <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-slate-950/80 via-slate-950/30 to-transparent px-5 pb-5 pt-16 text-white">
+                <p className="text-xs font-bold uppercase tracking-[0.2em] text-emerald-200">REX360 Solutions</p>
+                <p className="mt-1 text-lg font-bold">Doris Yuenva Benson</p>
+              </div>
             </div>
-          </div>
-          {/* Label below the circle */}
-          <div className="mt-6 text-center">
-            <p className="text-lg md:text-xl font-bold text-cac-blue">
-              Doris Yuenva Benson Accredited Agent
-            </p>
           </div>
         </div>
       </div>
